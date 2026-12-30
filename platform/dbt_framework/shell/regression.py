@@ -46,13 +46,15 @@ def run_regression(session: Session, env: Environment, dbt: DbtRunner, extra_loa
     reset(session, env, keep_request)
     execute(session, f"delete from {env.ops}.regression_check")
     scripted = len(scripted_loads())
-    checks: tuple[Check, ...] = ()
+    checks = check_nothing_to_do(session, env, dbt, 0, "Run before anything has landed")
+    _save(session, env, checks)
     for number in range(1, scripted + extra_loads + 1):
         load = deliver_next_load(session, env)
         run_pipeline(session, env, dbt, f"Load {number}: {load.title}", "Regression test")
         new = check_load(session, env, load)
         if number == scripted:
-            new += check_published_tables(session, env) + check_nothing_left_to_do(session, env, dbt, number)
+            new += check_published_tables(session, env) + check_nothing_to_do(
+                session, env, dbt, number, "Run again with nothing new")
         _save(session, env, new)
         checks += new
     return checks
@@ -80,9 +82,10 @@ def check_published_tables(session: Session, env: Environment) -> tuple[Check, .
     )
 
 
-def check_nothing_left_to_do(session: Session, env: Environment, dbt: DbtRunner, number: int) -> tuple[Check, ...]:
-    """A second run with nothing new must not run any project."""
-    run_id = run_pipeline(session, env, dbt, "Run again with nothing new", "Regression test")
+def check_nothing_to_do(session: Session, env: Environment, dbt: DbtRunner, number: int,
+                        reason: str) -> tuple[Check, ...]:
+    """A run with nothing new must not run any project."""
+    run_id = run_pipeline(session, env, dbt, reason, "Regression test")
     steps = query(session, f"select count(*) as n from {env.ops}.step_run where run_id = ?", run_id)[0]["n"]
     return (Check(number, "steps when nothing is new", "0", str(steps)),)
 

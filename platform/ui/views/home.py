@@ -88,8 +88,10 @@ items = open_items()
 
 title, button = st.columns([4, 1], vertical_alignment="bottom")
 title.title("dbt framework")
-if button.button("Run the pipeline", icon=":material/play_arrow:", disabled=is_busy(), width="stretch",
-                 help="Processes batches that have landed, and retries projects that did not succeed."):
+if button.button("Run the pipeline", icon=":material/play_arrow:", width="stretch",
+                 disabled=is_busy() or not state.verdicts,
+                 help="Processes batches that have landed, and retries projects that did not succeed."
+                 if state.verdicts else "Nothing has landed yet, so there is nothing to process."):
     request("run_pipeline")
 
 headline(items, has_data=bool(state.verdicts))

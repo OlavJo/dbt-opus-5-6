@@ -5,7 +5,7 @@ from datetime import datetime
 from snowflake.snowpark import Session
 
 from ..core.model import Project, SilverCycle
-from ..core.planner import SILVER, failed_upstreams, gold_order, needs_run, next_silver_cycle
+from ..core.planner import SILVER, can_start, failed_upstreams, gold_order, needs_run, next_silver_cycle
 from .database import Environment, execute, insert, query
 from .dbt_runner import DbtRunner
 from .state import read_actions, read_project_statuses, read_projects, read_units, read_verdicts
@@ -17,7 +17,8 @@ def run_pipeline(session: Session, env: Environment, dbt: DbtRunner, reason: str
                  force: str = "") -> str:
     """Bring every project up to date with what has landed. Returns the run's id.
 
-    force names a Gold project to run even when nothing it reads has changed.
+    force names a Gold project to run even when nothing it reads has changed. A project that reads
+    something that has never run is left out, forced or not.
     """
     run_id = _start_run(session, env, reason, requested_by)
     cycles, silver_status = _run_silver(session, env, dbt, run_id)
@@ -53,7 +54,8 @@ def _run_gold(session: Session, env: Environment, dbt: DbtRunner, run_id: str, f
     statuses = {s.project: s.status for s in read_project_statuses(session, env)}
     step_no = first_step_no
     for project in gold_order(read_projects(session, env)):
-        if not (needs_run(project, statuses, refreshed) or project.project == force):
+        due = needs_run(project, statuses, refreshed) or project.project == force
+        if not (due and can_start(project, statuses)):
             continue
         status = _run_gold_project(session, env, dbt, run_id, step_no, project, statuses)
         statuses[project.project] = status
@@ -105,8 +107,9 @@ def _start_run(session: Session, env: Environment, reason: str, requested_by: st
 def _finish_run(session: Session, env: Environment, run_id: str) -> None:
     steps = query(session, f"select project, status from {env.ops}.step_run where run_id = ? order by step_no", run_id)
     failed = [s["project"] for s in steps if s["status"] != "success"]
+    count = f"{len(steps)} step{'s' if len(steps) > 1 else ''}"
     message = (f"Did not succeed: {', '.join(failed)}." if failed
-               else f"{len(steps)} steps succeeded." if steps else "Nothing new to process.")
+               else f"{count} succeeded." if steps else "Nothing new to process.")
     execute(session, f"update {env.ops}.pipeline_run set status = ?, message = ?, finished_at = {NOW} "
                      "where run_id = ?", "failed" if failed else "success", message, run_id)
 
