@@ -1,0 +1,9 @@
+version: 2
+
+snapshots:
+  - name: shop_product_snapshot
+    relation: ref('shop_product')
+    description: SCD2 history of product, one row per version. Read it through product_history.
+    config:
+      unique_key: [sku]
+      meta: {unit: shop}

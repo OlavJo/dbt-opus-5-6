@@ -1,0 +1,57 @@
+load: 4
+title: Bad rows
+story: >
+  Three rows arrive damaged: a customer with no number, an order line whose quantity is the word
+  "two", and a new CRM member who joined on 31 February.
+look_at:
+  - The three rows are set aside with a reason. Everything else in the same batches goes through.
+  - Order O1005 is short by one line until the shop sends a correction.
+
+deliveries:
+  shop:
+    batch: 4
+    tables:
+      customer: |
+        op | seq | changed_at       | customer_id | first_name | last_name | email                   | marketing_opt_in | registered_at
+        I  | 7   | 2026-03-05 08:15 | C006        | Finn       | Walker    | finn.walker@example.com | true             | 2026-03-05 08:15
+        I  | 8   | 2026-03-05 08:16 |             | Test       | Account   | test@example.com        | false            | 2026-03-05 08:16
+      customer_address: |
+        op | seq | changed_at       | customer_id | street        | city     | postcode
+        I  | 8   | 2026-03-05 08:15 | C006        | 5 Rata Street | Hamilton | 3204
+      sales_order: |
+        op | seq | changed_at       | order_id | customer_id | order_status | ordered_at
+        U  | 7   | 2026-03-05 09:00 | O1004    | C005        | SHIPPED      | 2026-03-04 13:45
+        I  | 8   | 2026-03-05 12:05 | O1005    | C002        | PLACED       | 2026-03-05 12:05
+      order_line: |
+        op | seq | changed_at       | order_id | line_no | sku     | quantity | unit_price
+        I  | 7   | 2026-03-05 12:05 | O1005    | 1       | TNT-001 | 1        | 549.00
+        I  | 8   | 2026-03-05 12:05 | O1005    | 2       | BTL-003 | two      | 42.50
+  crm:
+    batch: 4
+    tables:
+      account: |
+        account_no | full_name     | email                     | loyalty_tier | joined_on
+        90001      | NGATA, Aroha  | aroha.ngata@example.com   | Gold         | 12/05/2019
+        90002      | CARTER, Ben   | ben.carter@example.com    | Silver       | 03/08/2021
+        90003      | SINGH, Chloe  | chloe.singh@example.com   | Silver       | 20/01/2026
+        90005      | BROWN, Ella   | Ella.Brown@Example.com    | Silver       | 14/02/2026
+        90006      | WALKER, Finn  | finn.walker@example.com   | Bronze       | 31/02/2026
+  wms:
+    batch: 4
+    tables:
+      stock_item: same as previous load
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0014       | TNT 001   | PICK          | 1        | 2026-03-05 15:30
+        M0015       | BTL 003   | PICK          | 2        | 2026-03-05 15:30
+
+expect:
+  projects: {silver: success, gold_sales: success, gold_inventory: success, gold_trading: success}
+  attention:
+    - rejected_rows/crm/account
+    - rejected_rows/shop/customer
+    - rejected_rows/shop/order_line
+  facts:
+    net_sales: 1736.80
+    stock_on_hand: {BTL-003: 36, JKT-004: 6, PCK-002: 7, STV-005: 10, TNT-001: 8}
+    rejected_rows: 3

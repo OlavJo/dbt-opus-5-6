@@ -1,0 +1,37 @@
+## daily_sales
+order_date | category_group | orders | units_sold | net_sales
+2026-03-01 | Camp kitchen | 1 | 2 | 79.80
+2026-03-01 | Sleep and shelter | 1 | 1 | 549.00
+2026-03-04 | Camp kitchen | 1 | 2 | 270.00
+2026-03-05 | Camp kitchen | 1 | 2 | 85.00
+2026-03-05 | Sleep and shelter | 1 | 1 | 549.00
+2026-03-06 | Carry | 1 | 1 | 289.00
+2026-03-09 | Extras | 1 | 1 | 379.00
+
+## dim_customer
+customer_id | customer_name | city | loyalty_tier | may_be_contacted | is_active
+C001 | Aroha Ngata | Wellington | GOLD | True | True
+C002 | Ben Carter | Richmond | SILVER | False | True
+C003 | Chloe Singh | Auckland | SILVER | True | True
+C004 | Dev Patel | Dunedin |  | False | False
+C005 | Ella Brown | Christchurch | SILVER | True | True
+C006 | Finn Walker | Hamilton | BRONZE | True | True
+
+## dim_product
+sku | product_name | category | category_group | list_price | is_on_sale
+BTL-003 | Steel Bottle 1L | Hydration | Camp kitchen | 42.50 | True
+JKT-004 | Rain Shell Jacket | Clothing | Wear | 319.00 | True
+PCK-002 | Summit 45L Pack | Packs | Carry | 289.00 | True
+ROP-006 | Dynamic Rope 60m | Accessories | Extras | 379.00 | True
+STV-005 | Trail Stove Mk2 | Cooking | Camp kitchen | 135.00 | True
+TNT-001 | Ridge 2P Tent | Shelter | Sleep and shelter | 549.00 | True
+
+## fct_order_line
+order_id | line_no | customer_id | sku | order_date | category_group | category_when_sold | quantity | unit_price | net_sales
+O1001 | 1 | C001 | TNT-001 | 2026-03-01 | Sleep and shelter | Shelter | 1 | 549.00 | 549.00
+O1001 | 2 | C001 | BTL-003 | 2026-03-01 | Camp kitchen | Hydration | 2 | 39.90 | 79.80
+O1004 | 1 | C005 | STV-005 | 2026-03-04 | Camp kitchen | Cooking | 2 | 135.00 | 270.00
+O1005 | 1 | C002 | TNT-001 | 2026-03-05 | Sleep and shelter | Shelter | 1 | 549.00 | 549.00
+O1005 | 2 | C002 | BTL-003 | 2026-03-05 | Camp kitchen | Hydration | 2 | 42.50 | 85.00
+O1006 | 1 | C006 | PCK-002 | 2026-03-06 | Carry | Packs | 1 | 289.00 | 289.00
+O1007 | 1 | C001 | ROP-006 | 2026-03-09 | Extras | Climbing | 1 | 379.00 | 379.00

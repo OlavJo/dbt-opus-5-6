@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: dim_product
+    description: Products as they are today.
+    config:
+      meta: {key: [sku], grain: "One row per product."}
+    data_tests:
+      - unique_key: {arguments: {key: [sku]}}
+    columns:
+      - name: sku
+        data_type: varchar
+        description: Shop product code.
+        data_tests: [not_null]
+      - name: product_name
+        data_type: varchar
+        description: Name shown in the shop.
+      - name: category
+        data_type: varchar
+        description: Category assigned by the shop.
+      - name: category_group
+        data_type: varchar
+        description: Reporting group agreed with Sales.
+      - name: list_price
+        data_type: number(12,2)
+        description: Current price in NZD including GST.
+      - name: is_on_sale
+        data_type: boolean
+        description: False once the shop removes the product.

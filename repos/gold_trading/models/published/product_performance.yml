@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: product_performance
+    description: Sales and stock for each product on sale.
+    config:
+      meta: {key: [sku], grain: "One row per product."}
+    data_tests:
+      - unique_key: {arguments: {key: [sku]}}
+    columns:
+      - name: sku
+        data_type: varchar
+        description: Shop product code.
+        data_tests: [not_null]
+      - name: product_name
+        data_type: varchar
+        description: Name shown in the shop.
+      - name: category_group
+        data_type: varchar
+        description: Reporting group.
+      - name: units_sold
+        data_type: number(38,0)
+        description: Units sold to date.
+      - name: net_sales
+        data_type: number(38,2)
+        description: Net sales to date in NZD.
+      - name: units_on_hand
+        data_type: number(38,0)
+        description: Units on the shelf.
+      - name: suggestion
+        data_type: varchar
+        description: REORDER, PROMOTE or HOLD.

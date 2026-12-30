@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: fct_order_line
+    description: Products sold, without cancelled or returned orders.
+    config:
+      meta: {key: [order_id, line_no], grain: "One row per order line that counts as a sale."}
+    data_tests:
+      - unique_key: {arguments: {key: [order_id, line_no]}}
+    columns:
+      - name: order_id
+        data_type: varchar
+        description: Order number.
+        data_tests: [not_null]
+      - name: line_no
+        data_type: number(10,0)
+        description: Line number within the order.
+        data_tests: [not_null]
+      - name: customer_id
+        data_type: varchar
+        description: Customer who ordered.
+      - name: sku
+        data_type: varchar
+        description: Product sold.
+      - name: order_date
+        data_type: date
+        description: Day the order was placed.
+      - name: category_group
+        data_type: varchar
+        description: Reporting group of the product today.
+      - name: category_when_sold
+        data_type: varchar
+        description: Shop category when the order was placed.
+      - name: quantity
+        data_type: number(10,0)
+        description: Units sold.
+      - name: unit_price
+        data_type: number(12,2)
+        description: Price charged per unit in NZD.
+      - name: net_sales
+        data_type: number(38,2)
+        description: Quantity times unit price in NZD.

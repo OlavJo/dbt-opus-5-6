@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: customer
+    description: A person who has registered with the online shop.
+    config:
+      meta: {key: [customer_id], grain: "One row per key: its latest version, including deleted keys."}
+    data_tests:
+      - unique_key: {arguments: {key: [customer_id]}}
+    columns:
+      - name: customer_id
+        data_type: varchar
+        description: Shop customer number.
+        data_tests: [not_null]
+      - name: first_name
+        data_type: varchar
+        description: Given name.
+      - name: last_name
+        data_type: varchar
+        description: Family name.
+      - name: email
+        data_type: varchar
+        description: Email address in lower case.
+      - name: street
+        data_type: varchar
+        description: Delivery street.
+      - name: city
+        data_type: varchar
+        description: Delivery city.
+      - name: postcode
+        data_type: varchar
+        description: Delivery postcode.
+      - name: marketing_opt_in
+        data_type: boolean
+        description: True when the customer agreed to marketing.
+      - name: registered_at
+        data_type: timestamp_ntz
+        description: When the customer registered.
+      - name: changed_at
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: is_deleted
+        data_type: boolean
+        description: True when the source no longer has this record.
+
+  - name: customer_history
+    description: A person who has registered with the online shop. Every version over time.
+    config:
+      meta: {key: [customer_id], grain: "One row per version."}
+    data_tests:
+      - continuous_history: {arguments: {key: [customer_id]}}
+    columns:
+      - name: customer_version_id
+        data_type: varchar
+        description: Identifies this version.
+        data_tests: [unique]
+      - name: customer_id
+        data_type: varchar
+        description: Shop customer number.
+        data_tests: [not_null]
+      - name: first_name
+        data_type: varchar
+        description: Given name.
+      - name: last_name
+        data_type: varchar
+        description: Family name.
+      - name: email
+        data_type: varchar
+        description: Email address in lower case.
+      - name: street
+        data_type: varchar
+        description: Delivery street.
+      - name: city
+        data_type: varchar
+        description: Delivery city.
+      - name: postcode
+        data_type: varchar
+        description: Delivery postcode.
+      - name: marketing_opt_in
+        data_type: boolean
+        description: True when the customer agreed to marketing.
+      - name: registered_at
+        data_type: timestamp_ntz
+        description: When the customer registered.
+      - name: version_no
+        data_type: number(38,0)
+        description: 1 for the first version Silver saw.
+      - name: valid_from
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: valid_to
+        data_type: timestamp_ntz
+        description: When it was replaced. Empty for the current version.
+      - name: is_current
+        data_type: boolean
+        description: True for the latest version.
+      - name: is_deleted
+        data_type: boolean
+        description: True when this version records a deletion.

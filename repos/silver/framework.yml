@@ -1,0 +1,9 @@
+# Who this project is, for the framework. Read when the project is deployed.
+project: silver
+layer: silver
+title: Silver
+owner: Data engineering
+purpose: Conformed data that every analytics project shares. No business logic.
+reads_from: []
+# Raise the first number for a change that can break a Gold project.
+interface_version: "1.0"

@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stock_on_hand
+    description: Current stock and reorder signal.
+    config:
+      meta: {key: [sku], grain: "One row per stocked product."}
+    data_tests:
+      - unique_key: {arguments: {key: [sku]}}
+    columns:
+      - name: sku
+        data_type: varchar
+        description: Shop product code.
+        data_tests: [not_null]
+      - name: item_code
+        data_type: varchar
+        description: Warehouse item code.
+      - name: item_description
+        data_type: varchar
+        description: Name used in the warehouse.
+      - name: bin_location
+        data_type: varchar
+        description: Shelf where the item is kept.
+      - name: units_on_hand
+        data_type: number(38,0)
+        description: Units on the shelf.
+      - name: reorder_level
+        data_type: number(10,0)
+        description: Level below which the warehouse reorders.
+      - name: needs_reorder
+        data_type: boolean
+        description: True when stock is below the reorder level.
+      - name: last_moved_at
+        data_type: timestamp_ntz
+        description: Last time stock moved.

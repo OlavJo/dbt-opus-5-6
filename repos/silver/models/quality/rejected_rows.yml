@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: rejected_rows
+    description: Landed rows that Silver left out, with the reason. Shown in the UI under Needs attention.

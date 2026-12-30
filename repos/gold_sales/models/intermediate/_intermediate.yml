@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_product_grouped
+    description: Products with the reporting group agreed for their category.
+    columns:
+      - name: category_group
+        description: Reporting group.
+        data_tests:
+          - not_null:
+              name: every_category_has_a_group
+              config:
+                meta:
+                  explanation: >-
+                    The shop uses a category that seeds/category_group.csv does not list, so Sales cannot
+                    say which reporting group it belongs to. Agree a group with the Sales team and add a
+                    line to that file, or ask the shop to correct the category.
+
+  - name: int_sold_lines
+    description: Order lines that count as sales.
+    columns:
+      - name: category_when_sold
+        description: Category of the product when the order was placed.
+        data_tests:
+          - not_null:
+              name: every_sold_line_has_a_product
+              config:
+                severity: warn
+                meta:
+                  explanation: An order line refers to a product the shop has never sent.

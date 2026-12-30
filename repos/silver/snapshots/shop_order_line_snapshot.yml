@@ -1,0 +1,9 @@
+version: 2
+
+snapshots:
+  - name: shop_order_line_snapshot
+    relation: ref('shop_order_line')
+    description: SCD2 history of order_line, one row per version. Read it through order_line_history.
+    config:
+      unique_key: [order_id, line_no]
+      meta: {unit: shop}

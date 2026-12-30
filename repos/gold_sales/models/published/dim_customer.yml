@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: Customers as they are today.
+    config:
+      meta: {key: [customer_id], grain: "One row per customer."}
+    data_tests:
+      - unique_key: {arguments: {key: [customer_id]}}
+    columns:
+      - name: customer_id
+        data_type: varchar
+        description: Shop customer number.
+        data_tests: [not_null]
+      - name: customer_name
+        data_type: varchar
+        description: Full name.
+      - name: city
+        data_type: varchar
+        description: Delivery city.
+      - name: loyalty_tier
+        data_type: varchar
+        description: Loyalty tier. Empty when the customer is not a member.
+      - name: may_be_contacted
+        data_type: boolean
+        description: True when marketing may contact the customer.
+      - name: is_active
+        data_type: boolean
+        description: False once the account is closed.

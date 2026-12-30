@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: order_line
+    description: One product on an order.
+    config:
+      meta: {key: [order_id, line_no], grain: "One row per key: its latest version, including deleted keys."}
+    data_tests:
+      - unique_key: {arguments: {key: [order_id, line_no]}}
+    columns:
+      - name: order_id
+        data_type: varchar
+        description: Order number.
+        data_tests: [not_null]
+      - name: line_no
+        data_type: number(10,0)
+        description: Line number within the order.
+        data_tests: [not_null]
+      - name: sku
+        data_type: varchar
+        description: Product ordered.
+      - name: quantity
+        data_type: number(10,0)
+        description: Units ordered.
+      - name: unit_price
+        data_type: number(12,2)
+        description: Price charged per unit in NZD including GST.
+      - name: changed_at
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: is_deleted
+        data_type: boolean
+        description: True when the source no longer has this record.
+
+  - name: order_line_history
+    description: One product on an order. Every version over time.
+    config:
+      meta: {key: [order_id, line_no], grain: "One row per version."}
+    data_tests:
+      - continuous_history: {arguments: {key: [order_id, line_no]}}
+    columns:
+      - name: order_line_version_id
+        data_type: varchar
+        description: Identifies this version.
+        data_tests: [unique]
+      - name: order_id
+        data_type: varchar
+        description: Order number.
+        data_tests: [not_null]
+      - name: line_no
+        data_type: number(10,0)
+        description: Line number within the order.
+        data_tests: [not_null]
+      - name: sku
+        data_type: varchar
+        description: Product ordered.
+      - name: quantity
+        data_type: number(10,0)
+        description: Units ordered.
+      - name: unit_price
+        data_type: number(12,2)
+        description: Price charged per unit in NZD including GST.
+      - name: version_no
+        data_type: number(38,0)
+        description: 1 for the first version Silver saw.
+      - name: valid_from
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: valid_to
+        data_type: timestamp_ntz
+        description: When it was replaced. Empty for the current version.
+      - name: is_current
+        data_type: boolean
+        description: True for the latest version.
+      - name: is_deleted
+        data_type: boolean
+        description: True when this version records a deletion.

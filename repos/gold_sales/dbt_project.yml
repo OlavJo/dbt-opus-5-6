@@ -1,0 +1,32 @@
+name: gold_sales
+version: "1.0.0"
+config-version: 2
+require-dbt-version: ">=1.12.0,<1.13.0"
+profile: gold_sales
+
+# framework/ is written by the framework: what you may read, as sources, and shared macros.
+macro-paths: [macros, framework/macros]
+model-paths: [models, framework/models]
+seed-paths: [seeds]
+test-paths: [tests]
+
+vars:
+  step_id: null
+
+on-run-end:
+  - "{{ record_results(results) }}"
+
+models:
+  gold_sales:
+    intermediate:
+      +schema: work
+      +materialized: view
+    published:
+      +schema: published
+      +materialized: table
+      +contract: {enforced: true}
+      +access: public
+
+seeds:
+  gold_sales:
+    +schema: work

@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: product
+    description: An item the shop sells.
+    config:
+      meta: {key: [sku], grain: "One row per key: its latest version, including deleted keys."}
+    data_tests:
+      - unique_key: {arguments: {key: [sku]}}
+    columns:
+      - name: sku
+        data_type: varchar
+        description: Stock keeping unit, the shop product code.
+        data_tests: [not_null]
+      - name: product_name
+        data_type: varchar
+        description: Name shown in the shop.
+      - name: category
+        data_type: varchar
+        description: Category assigned by the shop team.
+      - name: unit_price
+        data_type: number(12,2)
+        description: List price in NZD including GST.
+      - name: changed_at
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: is_deleted
+        data_type: boolean
+        description: True when the source no longer has this record.
+
+  - name: product_history
+    description: An item the shop sells. Every version over time.
+    config:
+      meta: {key: [sku], grain: "One row per version."}
+    data_tests:
+      - continuous_history: {arguments: {key: [sku]}}
+    columns:
+      - name: product_version_id
+        data_type: varchar
+        description: Identifies this version.
+        data_tests: [unique]
+      - name: sku
+        data_type: varchar
+        description: Stock keeping unit, the shop product code.
+        data_tests: [not_null]
+      - name: product_name
+        data_type: varchar
+        description: Name shown in the shop.
+      - name: category
+        data_type: varchar
+        description: Category assigned by the shop team.
+      - name: unit_price
+        data_type: number(12,2)
+        description: List price in NZD including GST.
+      - name: version_no
+        data_type: number(38,0)
+        description: 1 for the first version Silver saw.
+      - name: valid_from
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: valid_to
+        data_type: timestamp_ntz
+        description: When it was replaced. Empty for the current version.
+      - name: is_current
+        data_type: boolean
+        description: True for the latest version.
+      - name: is_deleted
+        data_type: boolean
+        description: True when this version records a deletion.

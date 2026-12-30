@@ -1,0 +1,68 @@
+"""What to run next. Pure: the caller runs the plan and comes back with the result."""
+
+from datetime import datetime
+
+from .model import BatchVerdict, Project, SilverCycle
+
+SILVER = "silver"
+
+
+def next_silver_cycle(verdicts: tuple[BatchVerdict, ...]) -> SilverCycle | None:
+    """The next Silver run, or None when no batch is ready.
+
+    Each unit moves by at most one batch. A unit that is three batches behind takes three cycles,
+    so its history gets one version per batch, exactly as if it had never fallen behind.
+    """
+    units = sorted({v.unit for v in verdicts})
+    batches = {unit: batch.batch_seq for unit in units if (batch := _first(verdicts, unit, "ready"))}
+    if not batches:
+        return None
+    ceiling = {unit: batches.get(unit, _last_processed_seq(verdicts, unit)) for unit in units}
+    extracted = {(v.unit, v.batch_seq): v.extracted_at for v in verdicts}
+    return SilverCycle(
+        batches=batches,
+        batch_ceiling=ceiling,
+        skipped_batches={
+            unit: skipped for unit in units
+            if (skipped := tuple(v.batch_seq for v in verdicts if v.unit == unit and v.state == "skipped"))
+        },
+        as_of={unit: _text(extracted[unit, seq]) for unit, seq in ceiling.items() if (unit, seq) in extracted},
+    )
+
+
+def gold_order(projects: tuple[Project, ...]) -> tuple[Project, ...]:
+    """Enabled Gold projects, each after everything it reads from."""
+    remaining = [p for p in projects if p.layer != SILVER and p.is_enabled]
+    names = {p.project for p in remaining}
+    ordered: tuple[Project, ...] = ()
+    while remaining:
+        done = {p.project for p in ordered}
+        ready = sorted((p for p in remaining if not (set(p.reads_from) & names) - done), key=lambda p: p.project)
+        if not ready:
+            raise ValueError("These projects read from each other in a circle: "
+                             + ", ".join(sorted(p.project for p in remaining)))
+        ordered += tuple(ready)
+        remaining = [p for p in remaining if p not in ready]
+    return ordered
+
+
+def failed_upstreams(project: Project, statuses: dict[str, str]) -> tuple[str, ...]:
+    """Projects this one reads from whose latest run did not succeed."""
+    return tuple(name for name in project.reads_from if statuses.get(name, "success") != "success")
+
+
+def needs_run(project: Project, statuses: dict[str, str], refreshed: frozenset[str]) -> bool:
+    """A Gold project runs when something it reads was refreshed, or its own last run did not succeed."""
+    return bool(set(project.reads_from) & refreshed) or statuses.get(project.project) != "success"
+
+
+def _first(verdicts: tuple[BatchVerdict, ...], unit: str, state: str) -> BatchVerdict | None:
+    return next((v for v in verdicts if v.unit == unit and v.state == state), None)
+
+
+def _last_processed_seq(verdicts: tuple[BatchVerdict, ...], unit: str) -> int:
+    return max((v.batch_seq for v in verdicts if v.unit == unit and v.state == "processed"), default=0)
+
+
+def _text(moment: datetime) -> str:
+    return moment.strftime("%Y-%m-%d %H:%M:%S")

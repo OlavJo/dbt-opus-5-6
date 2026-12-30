@@ -1,0 +1,7 @@
+version: 2
+
+seeds:
+  - name: category_group
+    description: The reporting group for each shop category, agreed with the Sales team.
+    config:
+      column_types: {category: varchar, category_group: varchar}

@@ -1,0 +1,7 @@
+project: gold_sales
+layer: gold
+title: Sales
+owner: Sales analytics
+purpose: What the online shop sells, to whom, and how that changes day by day.
+reads_from: [silver]
+interface_version: "1.0"

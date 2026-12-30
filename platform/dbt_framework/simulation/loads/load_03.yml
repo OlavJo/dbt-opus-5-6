@@ -1,0 +1,61 @@
+load: 3
+title: Deletions and a cancelled order
+story: >
+  Dev closes his shop account, which arrives as a delete record. Fred vanishes from the CRM copy,
+  which is how a full copy shows a deletion. Chloe cancels her order. The stove is renamed and then
+  repriced within one batch.
+look_at:
+  - Dev and Fred are still in Silver, flagged as deleted.
+  - The stove has two versions, not three. Silver keeps one version per batch.
+  - Net sales drop because cancelled orders are left out by the Sales project, not by Silver.
+
+deliveries:
+  shop:
+    batch: 3
+    tables:
+      customer: |
+        op | seq | changed_at       | customer_id | first_name | last_name | email                 | marketing_opt_in | registered_at
+        D  | 6   | 2026-03-04 07:30 | C004        | Dev        | Patel     | dev.patel@example.com | true             | 2026-01-15 20:01
+      customer_address: |
+        op | seq | changed_at       | customer_id | street         | city    | postcode
+        D  | 7   | 2026-03-04 07:30 | C004        | 21 Harbour Tce | Dunedin | 9016
+      product: |
+        op | seq | changed_at       | sku     | product_name    | category | unit_price
+        U  | 7   | 2026-03-04 08:00 | STV-005 | Trail Stove Mk2 | Cooking  | 129.00
+        U  | 8   | 2026-03-04 08:30 | STV-005 | Trail Stove Mk2 | Cooking  | 135.00
+      sales_order: |
+        op | seq | changed_at       | order_id | customer_id | order_status | ordered_at
+        U  | 5   | 2026-03-04 09:10 | O1003    | C003        | CANCELLED    | 2026-03-03 11:20
+        I  | 6   | 2026-03-04 13:45 | O1004    | C005        | PLACED       | 2026-03-04 13:45
+      order_line: |
+        op | seq | changed_at       | order_id | line_no | sku     | quantity | unit_price
+        I  | 6   | 2026-03-04 13:45 | O1004    | 1       | STV-005 | 2        | 135.00
+  crm:
+    batch: 3
+    tables:
+      account: |
+        account_no | full_name     | email                     | loyalty_tier | joined_on
+        90001      | NGATA, Aroha  | aroha.ngata@example.com   | Gold         | 12/05/2019
+        90002      | CARTER, Ben   | ben.carter@example.com    | Silver       | 03/08/2021
+        90003      | SINGH, Chloe  | chloe.singh@example.com   | Silver       | 20/01/2026
+        90005      | BROWN, Ella   | Ella.Brown@Example.com    | Silver       | 14/02/2026
+  wms:
+    batch: 3
+    tables:
+      stock_item: same as previous load
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0009       | BTL 003   | PICK          | 3        | 2026-03-03 15:00
+        M0010       | JKT 004   | PICK          | 1        | 2026-03-03 15:00
+        M0011       | BTL 003   | RETURN        | 3        | 2026-03-04 10:00
+        M0012       | JKT 004   | RETURN        | 1        | 2026-03-04 10:00
+        M0013       | STV 005   | PICK          | 2        | 2026-03-04 16:00
+
+expect:
+  projects: {silver: success, gold_sales: success, gold_inventory: success, gold_trading: success}
+  attention: []
+  facts:
+    net_sales: 1187.80
+    stock_on_hand: {BTL-003: 38, JKT-004: 6, PCK-002: 7, STV-005: 10, TNT-001: 9}
+    versions: {customer C004: 2, loyalty_account 90004: 2, product STV-005: 2}
+    deleted: [customer C004, loyalty_account 90004]

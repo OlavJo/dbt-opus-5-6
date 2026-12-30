@@ -1,0 +1,57 @@
+load: 8
+title: A category the business has not agreed
+story: >
+  The shop catches up with two batches. One of them launches a climbing rope in a category that the
+  Sales project has never seen, so Sales cannot say which reporting group it belongs to.
+look_at:
+  - The Sales check fails before the sales tables are rebuilt. They still show yesterday.
+  - Trading reads Sales, so it waits. Inventory does not read Sales, so it carries on.
+
+deliveries:
+  shop late:
+    unit: shop
+    batch: 7
+    tables:
+      customer: |
+        op | seq | changed_at       | customer_id | first_name | last_name | email                   | marketing_opt_in | registered_at
+        U  | 9   | 2026-03-08 10:10 | C003        | Chloe      | Singh     | chloe.singh@example.com | true             | 2026-01-08 07:55
+  shop:
+    batch: 8
+    tables:
+      product: |
+        op | seq | changed_at       | sku     | product_name     | category | unit_price
+        I  | 9   | 2026-03-09 07:00 | ROP-006 | Dynamic Rope 60m | Climbing | 379.00
+      sales_order: |
+        op | seq | changed_at       | order_id | customer_id | order_status | ordered_at
+        I  | 12  | 2026-03-09 12:15 | O1007    | C001        | PLACED       | 2026-03-09 12:15
+      order_line: |
+        op | seq | changed_at       | order_id | line_no | sku     | quantity | unit_price
+        I  | 11  | 2026-03-09 12:15 | O1007    | 1       | ROP-006 | 1        | 379.00
+  crm:
+    batch: 8
+    tables:
+      account: same as previous load
+  wms:
+    batch: 8
+    tables:
+      stock_item: |
+        item_code | item_description | bin_location | reorder_level
+        TNT 001   | RIDGE TENT 2P    | A-01         | 3
+        PCK 002   | SUMMIT PACK 45   | A-02         | 4
+        BTL 003   | STEEL BTL 1L     | B-01         | 10
+        JKT 004   | RAIN SHELL       | C-01         | 3
+        STV 005   | TRAIL STOVE      | B-02         | 5
+        ROP 006   | DYN ROPE 60      | D-01         | 2
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0023       | ROP 006   | RECEIPT       | 5        | 2026-03-09 08:00
+
+expect:
+  projects: {silver: success, gold_sales: failed, gold_inventory: success, gold_trading: blocked}
+  attention:
+    - new_column/crm/account/referral_code
+    - project_blocked/gold_trading
+    - project_failed/gold_sales
+  facts:
+    net_sales: 2110.80
+    stock_on_hand: {BTL-003: 48, JKT-004: 5, PCK-002: 6, ROP-006: 5, STV-005: 14, TNT-001: 11}

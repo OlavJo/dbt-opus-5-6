@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: xref_customer
+    description: Links shop customers to loyalty accounts. Customers with no account have no row.
+    config:
+      meta: {key: [customer_id], grain: "One row per matched customer."}
+    data_tests:
+      - unique_key: {arguments: {key: [customer_id]}}
+    columns:
+      - name: customer_id
+        data_type: varchar
+        description: Shop customer number.
+      - name: account_no
+        data_type: varchar
+        description: Loyalty account number.
+      - name: matched_on
+        data_type: varchar
+        description: How the match was made.
+
+  - name: xref_product
+    description: Links shop products to warehouse items.
+    config:
+      meta: {key: [sku], grain: "One row per matched product."}
+    data_tests:
+      - unique_key: {arguments: {key: [sku]}}
+    columns:
+      - name: sku
+        data_type: varchar
+        description: Shop product code.
+      - name: item_code
+        data_type: varchar
+        description: Warehouse item code.
+      - name: matched_on
+        data_type: varchar
+        description: How the match was made.

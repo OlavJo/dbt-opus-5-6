@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: loyalty_account
+    description: A member of the loyalty programme, kept in the legacy CRM.
+    config:
+      meta: {key: [account_no], grain: "One row per key: its latest version, including deleted keys."}
+    data_tests:
+      - unique_key: {arguments: {key: [account_no]}}
+    columns:
+      - name: account_no
+        data_type: varchar
+        description: Loyalty account number.
+        data_tests: [not_null]
+      - name: full_name
+        data_type: varchar
+        description: Name as typed in the CRM.
+      - name: email
+        data_type: varchar
+        description: Email address in lower case.
+      - name: loyalty_tier
+        data_type: varchar
+        description: BRONZE, SILVER or GOLD.
+      - name: joined_on
+        data_type: date
+        description: Date the member joined.
+      - name: changed_at
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: is_deleted
+        data_type: boolean
+        description: True when the source no longer has this record.
+
+  - name: loyalty_account_history
+    description: A member of the loyalty programme, kept in the legacy CRM. Every version over time.
+    config:
+      meta: {key: [account_no], grain: "One row per version."}
+    data_tests:
+      - continuous_history: {arguments: {key: [account_no]}}
+    columns:
+      - name: loyalty_account_version_id
+        data_type: varchar
+        description: Identifies this version.
+        data_tests: [unique]
+      - name: account_no
+        data_type: varchar
+        description: Loyalty account number.
+        data_tests: [not_null]
+      - name: full_name
+        data_type: varchar
+        description: Name as typed in the CRM.
+      - name: email
+        data_type: varchar
+        description: Email address in lower case.
+      - name: loyalty_tier
+        data_type: varchar
+        description: BRONZE, SILVER or GOLD.
+      - name: joined_on
+        data_type: date
+        description: Date the member joined.
+      - name: version_no
+        data_type: number(38,0)
+        description: 1 for the first version Silver saw.
+      - name: valid_from
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: valid_to
+        data_type: timestamp_ntz
+        description: When it was replaced. Empty for the current version.
+      - name: is_current
+        data_type: boolean
+        description: True for the latest version.
+      - name: is_deleted
+        data_type: boolean
+        description: True when this version records a deletion.

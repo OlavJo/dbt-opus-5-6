@@ -1,0 +1,7 @@
+project: gold_inventory
+layer: gold
+title: Inventory
+owner: Supply chain analytics
+purpose: How much stock is on the shelf and what needs reordering.
+reads_from: [silver]
+interface_version: "1.0"

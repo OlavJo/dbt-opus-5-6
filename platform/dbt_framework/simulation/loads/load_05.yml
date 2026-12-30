@@ -1,0 +1,54 @@
+load: 5
+title: Broken deliveries
+story: >
+  The CRM copy contains one member instead of five. The warehouse says it sent four movements but
+  only three landed. Reading either would do damage, so the framework holds both batches. The shop
+  is fine and carries on.
+look_at:
+  - Two batches are held, each with a reason. Nothing from them reaches Silver.
+  - Loyalty members and stock stay as they were yesterday. Sales is up to date.
+
+operator:
+  - action: acknowledge
+    item: rejected_rows/shop/customer
+    reason: Test account from the shop team. No correction will come.
+
+deliveries:
+  shop:
+    batch: 5
+    tables:
+      sales_order: |
+        op | seq | changed_at       | order_id | customer_id | order_status | ordered_at
+        U  | 9   | 2026-03-06 09:00 | O1005    | C002        | SHIPPED      | 2026-03-05 12:05
+        I  | 10  | 2026-03-06 19:22 | O1006    | C006        | PLACED       | 2026-03-06 19:22
+      order_line: |
+        op | seq | changed_at       | order_id | line_no | sku     | quantity | unit_price
+        I  | 9   | 2026-03-06 19:22 | O1006    | 1       | PCK-002 | 1        | 289.00
+  crm:
+    batch: 5
+    tables:
+      account: |
+        account_no | full_name     | email                     | loyalty_tier | joined_on
+        90001      | NGATA, Aroha  | aroha.ngata@example.com   | Gold         | 12/05/2019
+  wms:
+    batch: 5
+    declared_rows: {stock_movement: 4}
+    tables:
+      stock_item: same as previous load
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0016       | PCK 002   | PICK          | 1        | 2026-03-06 09:30
+        M0017       | STV 005   | ADJUST        | -6       | 2026-03-06 11:00
+        M0018       | JKT 004   | PICK          | 1        | 2026-03-06 14:00
+
+expect:
+  projects: {silver: success, gold_sales: success, gold_inventory: success, gold_trading: success}
+  attention:
+    - batch_held/crm/5
+    - batch_held/wms/5
+    - rejected_rows/crm/account
+    - rejected_rows/shop/order_line
+  facts:
+    net_sales: 2025.80
+    stock_on_hand: {BTL-003: 36, JKT-004: 6, PCK-002: 7, STV-005: 10, TNT-001: 8}
+    customers_with_loyalty: 4

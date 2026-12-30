@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_signed_movements
+    description: Stock movements with a sign.
+    columns:
+      - name: movement_type
+        description: Kind of movement.
+        data_tests:
+          - accepted_values:
+              name: every_movement_type_is_known
+              arguments: {values: [RECEIPT, PICK, RETURN, ADJUST]}
+              config:
+                meta:
+                  explanation: >-
+                    The warehouse sent a kind of movement this project has no rule for. Decide whether it
+                    adds to stock or takes from it, then extend int_signed_movements.sql.

@@ -1,0 +1,62 @@
+load: 6
+title: Recovery
+story: >
+  The warehouse resends yesterday's batch complete, then sends today's. The operator skips the broken
+  CRM copy because a full copy replaces it anyway. The shop and the CRM send corrected rows.
+look_at:
+  - Silver runs twice, once per outstanding warehouse batch, so no day is lost from history.
+  - Finn now has a loyalty account, and order O1005 has its second line.
+
+operator:
+  - action: skip_batch
+    item: batch_held/crm/5
+    reason: Copy was cut short at the source. Today's full copy replaces it.
+
+deliveries:
+  shop:
+    batch: 6
+    tables:
+      sales_order: |
+        op | seq | changed_at       | order_id | customer_id | order_status | ordered_at
+        U  | 11  | 2026-03-07 09:00 | O1006    | C006        | SHIPPED      | 2026-03-06 19:22
+      order_line: |
+        op | seq | changed_at       | order_id | line_no | sku     | quantity | unit_price
+        U  | 10  | 2026-03-07 08:40 | O1005    | 2       | BTL-003 | 2        | 42.50
+  crm:
+    batch: 6
+    tables:
+      account: |
+        account_no | full_name     | email                     | loyalty_tier | joined_on
+        90001      | NGATA, Aroha  | aroha.ngata@example.com   | Gold         | 12/05/2019
+        90002      | CARTER, Ben   | ben.carter@example.com    | Silver       | 03/08/2021
+        90003      | SINGH, Chloe  | chloe.singh@example.com   | Silver       | 20/01/2026
+        90005      | BROWN, Ella   | Ella.Brown@Example.com    | Silver       | 14/02/2026
+        90006      | WALKER, Finn  | finn.walker@example.com   | Bronze       | 28/02/2026
+  wms resend:
+    unit: wms
+    batch: 5
+    tables:
+      stock_item: same as previous load
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0016       | PCK 002   | PICK          | 1        | 2026-03-06 09:30
+        M0017       | STV 005   | ADJUST        | -6       | 2026-03-06 11:00
+        M0018       | JKT 004   | PICK          | 1        | 2026-03-06 14:00
+        M0019       | TNT 001   | RECEIPT       | 4        | 2026-03-06 16:00
+  wms:
+    batch: 6
+    tables:
+      stock_item: same as previous load
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0020       | TNT 001   | PICK          | 1        | 2026-03-07 10:00
+        M0021       | BTL 003   | RECEIPT       | 12       | 2026-03-07 11:00
+
+expect:
+  projects: {silver: success, gold_sales: success, gold_inventory: success, gold_trading: success}
+  attention: []
+  facts:
+    net_sales: 2110.80
+    stock_on_hand: {BTL-003: 48, JKT-004: 5, PCK-002: 6, STV-005: 4, TNT-001: 11}
+    customers_with_loyalty: 5
+    rejected_rows: 3

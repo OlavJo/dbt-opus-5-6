@@ -1,0 +1,46 @@
+name: silver
+version: "1.0.0"
+config-version: 2
+require-dbt-version: ">=1.12.0,<1.13.0"
+profile: silver
+
+# framework/ holds files the framework copies in. Change them in platform/shared_macros, not here.
+macro-paths: [macros, framework/macros]
+model-paths: [models]
+snapshot-paths: [snapshots]
+test-paths: [tests]
+
+vars:
+  # Set by the framework on every run. The defaults suit a sandbox run: use everything landed.
+  step_id: null
+  batch_ceiling: {}     # unit: highest Bronze batch to read
+  skipped_batches: {}   # unit: [batches an operator decided to leave out]
+  as_of: {}             # unit: extract time of the ceiling batch, used to date deletions
+
+on-run-end:
+  - "{{ record_results(results) }}"
+
+models:
+  silver:
+    staging:
+      +schema: staging
+      +materialized: view
+    entities:
+      +schema: entities
+      +materialized: view
+    published:
+      +schema: published
+      +materialized: table
+      +contract: {enforced: true}
+      +access: public
+    quality:
+      +schema: quality
+      +materialized: table
+
+snapshots:
+  silver:
+    +schema: history
+    +strategy: check
+    +check_cols: [row_hash]
+    +updated_at: effective_at
+    +hard_deletes: new_record

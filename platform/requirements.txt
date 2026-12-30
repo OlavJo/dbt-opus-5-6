@@ -1,0 +1,5 @@
+# To run dbt and the framework on a laptop or in CI. Versions match what runs in Snowflake.
+dbt-core==1.12.3
+dbt-snowflake==1.12.6
+snowflake-snowpark-python==1.60.0
+pyyaml>=6,<7
