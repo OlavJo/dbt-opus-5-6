@@ -1,7 +1,7 @@
 import pytest
 from builders import project, verdict
 
-from dbt_framework.core.planner import failed_upstreams, gold_order, needs_run, next_silver_cycle
+from dbt_framework.core.planner import can_start, failed_upstreams, gold_order, needs_run, next_silver_cycle
 
 
 def test_nothing_ready_means_no_cycle():
@@ -38,6 +38,13 @@ def test_a_project_is_stopped_only_by_what_it_reads():
     statuses = {"gold_sales": "failed", "gold_inventory": "success"}
     assert failed_upstreams(project("gold_trading", "gold_inventory", "gold_sales"), statuses) == ("gold_sales",)
     assert failed_upstreams(project("gold_other", "gold_inventory"), statuses) == ()
+
+
+def test_gold_does_not_start_before_what_it_reads_has_ever_run():
+    trading = project("gold_trading", "gold_inventory", "gold_sales")
+    assert not can_start(project("gold_sales", "silver"), {})
+    assert not can_start(trading, {"silver": "success", "gold_sales": "success"})
+    assert can_start(trading, {"gold_inventory": "success", "gold_sales": "failed"})
 
 
 @pytest.mark.parametrize(("status", "refreshed", "expected"), [

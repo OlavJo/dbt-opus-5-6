@@ -51,6 +51,11 @@ def failed_upstreams(project: Project, statuses: dict[str, str]) -> tuple[str, .
     return tuple(name for name in project.reads_from if statuses.get(name, "success") != "success")
 
 
+def can_start(project: Project, statuses: dict[str, str]) -> bool:
+    """False while something it reads has never run: there are no tables to read yet, and nothing is wrong."""
+    return all(name in statuses for name in project.reads_from)
+
+
 def needs_run(project: Project, statuses: dict[str, str], refreshed: frozenset[str]) -> bool:
     """A Gold project runs when something it reads was refreshed, or its own last run did not succeed."""
     return bool(set(project.reads_from) & refreshed) or statuses.get(project.project) != "success"

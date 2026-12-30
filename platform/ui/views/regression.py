@@ -30,7 +30,8 @@ else:
 for number in sorted({c["load_number"] for c in checks}):
     of_load = [c for c in checks if c["load_number"] == number]
     wrong = [c for c in of_load if not c["passed"]]
-    with st.expander(f"Load {number}: {len(of_load) - len(wrong)} of {len(of_load)} passed", expanded=bool(wrong)):
+    name = f"Load {number}" if number else "Before the first load"
+    with st.expander(f"{name}: {len(of_load) - len(wrong)} of {len(of_load)} passed", expanded=bool(wrong)):
         for check in wrong:
             st.markdown(f":red[:material/error:] **{check['check_name']}**")
             expected, actual = st.columns(2)
