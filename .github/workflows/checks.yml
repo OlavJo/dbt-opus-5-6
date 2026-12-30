@@ -1,0 +1,68 @@
+# Runs on every pull request. Needs no Snowflake account.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: platform
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: platform/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Code style
+        run: ruff check .
+      - name: Unit tests
+        run: python -m pytest
+      - name: Generated files are up to date
+        run: python -m dbt_framework.cli sync --check
+      - name: Projects keep to their layer, and no breaking interface change without a new version
+        run: |
+          mkdir "$RUNNER_TEMP/released"
+          git archive origin/main repos 2>/dev/null | tar -x -C "$RUNNER_TEMP/released" || true
+          python -m dbt_framework.cli check --released "$RUNNER_TEMP/released/repos"
+
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: platform/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Replay the simulated loads
+        run: python -m dbt_framework.cli regression
+
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: platform/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Open every page
+        run: python -m pytest -m ui

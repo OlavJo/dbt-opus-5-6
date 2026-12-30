@@ -1,0 +1,52 @@
+load: 2
+title: Everyday changes
+story: >
+  An ordinary day. Ben moves house, the steel bottle goes up in price, Chloe reaches the Silver tier
+  and places an order after the price change.
+look_at:
+  - Ben has two versions in customer_history, one for each address.
+  - Order O1003 is priced at 42.50 while order O1001 keeps the old 39.90.
+
+deliveries:
+  shop:
+    batch: 2
+    tables:
+      customer_address: |
+        op | seq | changed_at       | customer_id | street          | city     | postcode
+        U  | 6   | 2026-03-03 08:20 | C002        | 41 Queen Street | Richmond | 7020
+      product: |
+        op | seq | changed_at       | sku     | product_name    | category  | unit_price
+        U  | 6   | 2026-03-03 06:00 | BTL-003 | Steel Bottle 1L | Hydration | 42.50
+      sales_order: |
+        op | seq | changed_at       | order_id | customer_id | order_status | ordered_at
+        U  | 3   | 2026-03-03 10:00 | O1002    | C002        | SHIPPED      | 2026-03-02 09:30
+        I  | 4   | 2026-03-03 11:20 | O1003    | C003        | PLACED       | 2026-03-03 11:20
+      order_line: |
+        op | seq | changed_at       | order_id | line_no | sku     | quantity | unit_price
+        I  | 4   | 2026-03-03 11:20 | O1003    | 1       | BTL-003 | 3        | 42.50
+        I  | 5   | 2026-03-03 11:20 | O1003    | 2       | JKT-004 | 1        | 319.00
+  crm:
+    batch: 2
+    tables:
+      account: |
+        account_no | full_name     | email                     | loyalty_tier | joined_on
+        90001      | NGATA, Aroha  | aroha.ngata@example.com   | Gold         | 12/05/2019
+        90002      | CARTER, Ben   | ben.carter@example.com    | Silver       | 03/08/2021
+        90003      | SINGH, Chloe  | chloe.singh@example.com   | Silver       | 20/01/2026
+        90004      | HUGHES, Fred  | fred.hughes@example.com   | Bronze       | 30/09/2018
+        90005      | BROWN, Ella   | Ella.Brown@Example.com    | Silver       | 14/02/2026
+  wms:
+    batch: 2
+    tables:
+      stock_item: same as previous load
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0008       | PCK 002   | PICK          | 1        | 2026-03-03 09:45
+
+expect:
+  projects: {silver: success, gold_sales: success, gold_inventory: success, gold_trading: success}
+  attention: []
+  facts:
+    net_sales: 1364.30
+    stock_on_hand: {BTL-003: 38, JKT-004: 6, PCK-002: 7, STV-005: 12, TNT-001: 9}
+    versions: {customer C002: 2, product BTL-003: 2, loyalty_account 90003: 2, sales_order O1002: 2}

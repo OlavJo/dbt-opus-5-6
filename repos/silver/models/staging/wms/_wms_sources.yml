@@ -1,0 +1,27 @@
+version: 2
+
+# This file registers the unit with the framework: deploying Silver reads the meta blocks below.
+sources:
+  - name: wms
+    description: Warehouse management system. Items arrive as full copies, movements as new rows.
+    database: "{{ target.name.split('_') | first | upper }}_LANDING_WMS"
+    schema: WMS_EXPORT
+    config:
+      meta:
+        owner: Logistics team
+        expected_every_hours: 24
+    tables:
+      - name: stock_item
+        description: An item the warehouse stores.
+        config:
+          meta:
+            load_pattern: full_copy
+            key: [item_code]
+            columns: [item_code, item_description, bin_location, reorder_level]
+      - name: stock_movement
+        description: One movement of stock in or out of the warehouse.
+        config:
+          meta:
+            load_pattern: append_only
+            key: [movement_id]
+            columns: [movement_id, item_code, movement_type, quantity, moved_at]

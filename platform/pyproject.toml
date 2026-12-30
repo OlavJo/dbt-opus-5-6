@@ -1,0 +1,15 @@
+[tool.pytest.ini_options]
+pythonpath = [".", "ui"]
+testpaths = ["tests"]
+addopts = "-m 'not ui'"
+markers = ["ui: opens every page of the UI on the offline platform"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RET"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dbt_framework", "common", "offline"]

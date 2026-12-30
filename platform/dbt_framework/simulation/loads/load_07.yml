@@ -1,0 +1,39 @@
+load: 7
+title: Silence, repeats and a new column
+story: >
+  Nothing arrives from the shop. The warehouse sends yesterday's movements again along with one new
+  one. The CRM adds a column nobody mentioned.
+look_at:
+  - The shop is reported as late. Other units are not affected.
+  - Repeated movements are counted once, so stock is right.
+  - The new CRM column is reported but does not stop anything.
+
+deliveries:
+  crm:
+    batch: 7
+    tables:
+      account: |
+        account_no | full_name     | email                     | loyalty_tier | joined_on  | referral_code
+        90001      | NGATA, Aroha  | aroha.ngata@example.com   | Gold         | 12/05/2019 | AN19
+        90002      | CARTER, Ben   | ben.carter@example.com    | Silver       | 03/08/2021 |
+        90003      | SINGH, Chloe  | chloe.singh@example.com   | Silver       | 20/01/2026 | CS26
+        90005      | BROWN, Ella   | Ella.Brown@Example.com    | Silver       | 14/02/2026 |
+        90006      | WALKER, Finn  | finn.walker@example.com   | Bronze       | 28/02/2026 | FW26
+  wms:
+    batch: 7
+    tables:
+      stock_item: same as previous load
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0020       | TNT 001   | PICK          | 1        | 2026-03-07 10:00
+        M0021       | BTL 003   | RECEIPT       | 12       | 2026-03-07 11:00
+        M0022       | STV 005   | RECEIPT       | 10       | 2026-03-08 09:00
+
+expect:
+  projects: {silver: success, gold_sales: success, gold_inventory: success, gold_trading: success}
+  attention:
+    - new_column/crm/account/referral_code
+    - unit_late/shop
+  facts:
+    net_sales: 2110.80
+    stock_on_hand: {BTL-003: 48, JKT-004: 5, PCK-002: 6, STV-005: 14, TNT-001: 11}

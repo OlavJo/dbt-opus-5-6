@@ -1,0 +1,9 @@
+version: 2
+
+snapshots:
+  - name: crm_loyalty_account_snapshot
+    relation: ref('crm_loyalty_account')
+    description: SCD2 history of loyalty_account, one row per version. Read it through loyalty_account_history.
+    config:
+      unique_key: [account_no]
+      meta: {unit: crm}

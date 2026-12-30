@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: stock_item
+    description: An item the warehouse stores.
+    config:
+      meta: {key: [item_code], grain: "One row per key: its latest version, including deleted keys."}
+    data_tests:
+      - unique_key: {arguments: {key: [item_code]}}
+    columns:
+      - name: item_code
+        data_type: varchar
+        description: Warehouse item code. Use xref_product to reach the shop SKU.
+        data_tests: [not_null]
+      - name: item_description
+        data_type: varchar
+        description: Name used in the warehouse.
+      - name: bin_location
+        data_type: varchar
+        description: Shelf where the item is kept.
+      - name: reorder_level
+        data_type: number(10,0)
+        description: Stock level at which the warehouse reorders.
+      - name: changed_at
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: is_deleted
+        data_type: boolean
+        description: True when the source no longer has this record.
+
+  - name: stock_item_history
+    description: An item the warehouse stores. Every version over time.
+    config:
+      meta: {key: [item_code], grain: "One row per version."}
+    data_tests:
+      - continuous_history: {arguments: {key: [item_code]}}
+    columns:
+      - name: stock_item_version_id
+        data_type: varchar
+        description: Identifies this version.
+        data_tests: [unique]
+      - name: item_code
+        data_type: varchar
+        description: Warehouse item code. Use xref_product to reach the shop SKU.
+        data_tests: [not_null]
+      - name: item_description
+        data_type: varchar
+        description: Name used in the warehouse.
+      - name: bin_location
+        data_type: varchar
+        description: Shelf where the item is kept.
+      - name: reorder_level
+        data_type: number(10,0)
+        description: Stock level at which the warehouse reorders.
+      - name: version_no
+        data_type: number(38,0)
+        description: 1 for the first version Silver saw.
+      - name: valid_from
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: valid_to
+        data_type: timestamp_ntz
+        description: When it was replaced. Empty for the current version.
+      - name: is_current
+        data_type: boolean
+        description: True for the latest version.
+      - name: is_deleted
+        data_type: boolean
+        description: True when this version records a deletion.

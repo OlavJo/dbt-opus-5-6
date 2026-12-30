@@ -1,0 +1,20 @@
+version: 2
+
+# This file registers the unit with the framework: deploying Silver reads the meta blocks below.
+sources:
+  - name: crm
+    description: Legacy CRM, delivered as a fresh full copy every day.
+    database: "{{ target.name.split('_') | first | upper }}_LEGACY_CRM"
+    schema: DBO
+    config:
+      meta:
+        owner: Membership team
+        expected_every_hours: 24
+    tables:
+      - name: account
+        description: A member of the loyalty programme, kept in the legacy CRM.
+        config:
+          meta:
+            load_pattern: full_copy
+            key: [account_no]
+            columns: [account_no, full_name, email, loyalty_tier, joined_on]

@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: loyalty_value
+    description: Net sales by loyalty tier.
+    config:
+      meta: {key: [loyalty_tier], grain: "One row per loyalty tier."}
+    data_tests:
+      - unique_key: {arguments: {key: [loyalty_tier]}}
+    columns:
+      - name: loyalty_tier
+        data_type: varchar
+        description: Loyalty tier, or NOT A MEMBER.
+        data_tests: [not_null]
+      - name: customers
+        data_type: number(38,0)
+        description: Active customers in the tier.
+      - name: orders
+        data_type: number(38,0)
+        description: Orders they placed.
+      - name: net_sales
+        data_type: number(38,2)
+        description: Net sales in NZD.

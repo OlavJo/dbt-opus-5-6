@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: sales_order
+    description: An order placed in the online shop.
+    config:
+      meta: {key: [order_id], grain: "One row per key: its latest version, including deleted keys."}
+    data_tests:
+      - unique_key: {arguments: {key: [order_id]}}
+    columns:
+      - name: order_id
+        data_type: varchar
+        description: Order number.
+        data_tests: [not_null]
+      - name: customer_id
+        data_type: varchar
+        description: Customer who placed the order.
+      - name: order_status
+        data_type: varchar
+        description: PLACED, SHIPPED, CANCELLED or RETURNED.
+      - name: ordered_at
+        data_type: timestamp_ntz
+        description: When the order was placed.
+      - name: changed_at
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: is_deleted
+        data_type: boolean
+        description: True when the source no longer has this record.
+
+  - name: sales_order_history
+    description: An order placed in the online shop. Every version over time.
+    config:
+      meta: {key: [order_id], grain: "One row per version."}
+    data_tests:
+      - continuous_history: {arguments: {key: [order_id]}}
+    columns:
+      - name: sales_order_version_id
+        data_type: varchar
+        description: Identifies this version.
+        data_tests: [unique]
+      - name: order_id
+        data_type: varchar
+        description: Order number.
+        data_tests: [not_null]
+      - name: customer_id
+        data_type: varchar
+        description: Customer who placed the order.
+      - name: order_status
+        data_type: varchar
+        description: PLACED, SHIPPED, CANCELLED or RETURNED.
+      - name: ordered_at
+        data_type: timestamp_ntz
+        description: When the order was placed.
+      - name: version_no
+        data_type: number(38,0)
+        description: 1 for the first version Silver saw.
+      - name: valid_from
+        data_type: timestamp_ntz
+        description: When this version took effect in the source.
+      - name: valid_to
+        data_type: timestamp_ntz
+        description: When it was replaced. Empty for the current version.
+      - name: is_current
+        data_type: boolean
+        description: True for the latest version.
+      - name: is_deleted
+        data_type: boolean
+        description: True when this version records a deletion.

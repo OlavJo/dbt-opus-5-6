@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stock_movement
+    description: One movement of stock in or out of the warehouse.
+    config:
+      meta: {key: [movement_id], grain: "One row per event."}
+    data_tests:
+      - unique_key: {arguments: {key: [movement_id]}}
+    columns:
+      - name: movement_id
+        data_type: varchar
+        description: Movement number.
+        data_tests: [not_null]
+      - name: item_code
+        data_type: varchar
+        description: Item moved.
+      - name: movement_type
+        data_type: varchar
+        description: RECEIPT, PICK, RETURN or ADJUST.
+      - name: quantity
+        data_type: number(10,0)
+        description: Units as recorded by the warehouse. Only ADJUST can be negative.
+      - name: moved_at
+        data_type: timestamp_ntz
+        description: When the movement happened.
+      - name: batch_seq
+        data_type: number(38,0)
+        description: Bronze batch that delivered the row.

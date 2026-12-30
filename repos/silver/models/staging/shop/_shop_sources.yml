@@ -1,0 +1,48 @@
+version: 2
+
+# This file registers the unit with the framework: deploying Silver reads the meta blocks below.
+sources:
+  - name: shop
+    description: Online shop database, delivered as change records every day.
+    database: "{{ target.name.split('_') | first | upper }}_LANDING_SHOP"
+    schema: ECOMMERCE
+    config:
+      meta:
+        owner: Digital team
+        expected_every_hours: 24
+    tables:
+      - name: customer
+        description: A person who has registered with the online shop.
+        config:
+          meta:
+            load_pattern: change_records
+            key: [customer_id]
+            columns: [customer_id, first_name, last_name, email, marketing_opt_in, registered_at]
+      - name: customer_address
+        description: The one delivery address the shop keeps for each customer.
+        config:
+          meta:
+            load_pattern: change_records
+            key: [customer_id]
+            columns: [customer_id, street, city, postcode]
+      - name: product
+        description: An item the shop sells.
+        config:
+          meta:
+            load_pattern: change_records
+            key: [sku]
+            columns: [sku, product_name, category, unit_price]
+      - name: sales_order
+        description: An order placed in the online shop.
+        config:
+          meta:
+            load_pattern: change_records
+            key: [order_id]
+            columns: [order_id, customer_id, order_status, ordered_at]
+      - name: order_line
+        description: One product on an order.
+        config:
+          meta:
+            load_pattern: change_records
+            key: [order_id, line_no]
+            columns: [order_id, line_no, sku, quantity, unit_price]

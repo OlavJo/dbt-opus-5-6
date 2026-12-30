@@ -1,0 +1,7 @@
+project: gold_trading
+layer: cross_domain
+title: Trading
+owner: Commercial analytics
+purpose: Sales and stock side by side, to decide what to buy and what to promote.
+reads_from: [gold_inventory, gold_sales]
+interface_version: "1.0"

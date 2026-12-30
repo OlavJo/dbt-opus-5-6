@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: daily_stock_movement
+    description: Units in and out by day.
+    config:
+      meta: {key: [movement_date, sku], grain: "One row per day and product."}
+    data_tests:
+      - unique_key: {arguments: {key: [movement_date, sku]}}
+    columns:
+      - name: movement_date
+        data_type: date
+        description: Day of the movements.
+        data_tests: [not_null]
+      - name: sku
+        data_type: varchar
+        description: Shop product code.
+        data_tests: [not_null]
+      - name: units_in
+        data_type: number(38,0)
+        description: Units added to stock.
+      - name: units_out
+        data_type: number(38,0)
+        description: Units taken from stock.
+      - name: net_change
+        data_type: number(38,0)
+        description: Units in less units out.

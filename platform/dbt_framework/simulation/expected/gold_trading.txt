@@ -1,0 +1,14 @@
+## loyalty_value
+loyalty_tier | customers | orders | net_sales
+BRONZE | 1 | 1 | 289.00
+GOLD | 1 | 2 | 1007.80
+SILVER | 3 | 2 | 904.00
+
+## product_performance
+sku | product_name | category_group | units_sold | net_sales | units_on_hand | suggestion
+BTL-003 | Steel Bottle 1L | Camp kitchen | 4 | 164.80 | 48 | HOLD
+JKT-004 | Rain Shell Jacket | Wear | 0 | 0.00 | 5 | PROMOTE
+PCK-002 | Summit 45L Pack | Carry | 1 | 289.00 | 7 | HOLD
+ROP-006 | Dynamic Rope 60m | Extras | 1 | 379.00 | 4 | HOLD
+STV-005 | Trail Stove Mk2 | Camp kitchen | 2 | 270.00 | 14 | HOLD
+TNT-001 | Ridge 2P Tent | Sleep and shelter | 2 | 1098.00 | 11 | HOLD

@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: daily_sales
+    description: Net sales by day and reporting group.
+    config:
+      meta: {key: [order_date, category_group], grain: "One row per day and reporting group."}
+    data_tests:
+      - unique_key: {arguments: {key: [order_date, category_group]}}
+    columns:
+      - name: order_date
+        data_type: date
+        description: Day the orders were placed.
+        data_tests: [not_null]
+      - name: category_group
+        data_type: varchar
+        description: Reporting group.
+        data_tests: [not_null]
+      - name: orders
+        data_type: number(38,0)
+        description: Orders with at least one product in the group.
+      - name: units_sold
+        data_type: number(38,0)
+        description: Units sold.
+      - name: net_sales
+        data_type: number(38,2)
+        description: Net sales in NZD.

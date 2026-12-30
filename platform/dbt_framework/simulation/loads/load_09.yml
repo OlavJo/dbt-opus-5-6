@@ -1,0 +1,41 @@
+load: 9
+title: All clear
+story: >
+  The shop moves the rope into the agreed Accessories category. Ben returns his pack. Every project
+  succeeds again without anyone restarting anything.
+look_at:
+  - Sales and Trading catch up by themselves once the cause is gone.
+  - The returned order leaves net sales, and the pack goes back into stock.
+
+deliveries:
+  shop:
+    batch: 9
+    tables:
+      product: |
+        op | seq | changed_at       | sku     | product_name     | category    | unit_price
+        U  | 10  | 2026-03-10 08:30 | ROP-006 | Dynamic Rope 60m | Accessories | 379.00
+      sales_order: |
+        op | seq | changed_at       | order_id | customer_id | order_status | ordered_at
+        U  | 13  | 2026-03-10 09:00 | O1007    | C001        | SHIPPED      | 2026-03-09 12:15
+        U  | 14  | 2026-03-10 14:20 | O1002    | C002        | RETURNED     | 2026-03-02 09:30
+  crm:
+    batch: 9
+    tables:
+      account: same as previous load
+  wms:
+    batch: 9
+    tables:
+      stock_item: same as previous load
+      stock_movement: |
+        movement_id | item_code | movement_type | quantity | moved_at
+        M0024       | ROP 006   | PICK          | 1        | 2026-03-10 10:00
+        M0025       | PCK 002   | RETURN        | 1        | 2026-03-10 14:30
+
+expect:
+  projects: {silver: success, gold_sales: success, gold_inventory: success, gold_trading: success}
+  attention:
+    - new_column/crm/account/referral_code
+  facts:
+    net_sales: 2200.80
+    stock_on_hand: {BTL-003: 48, JKT-004: 5, PCK-002: 7, ROP-006: 4, STV-005: 14, TNT-001: 11}
+    versions: {product ROP-006: 2, sales_order O1002: 3}

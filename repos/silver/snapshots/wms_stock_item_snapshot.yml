@@ -1,0 +1,9 @@
+version: 2
+
+snapshots:
+  - name: wms_stock_item_snapshot
+    relation: ref('wms_stock_item')
+    description: SCD2 history of stock_item, one row per version. Read it through stock_item_history.
+    config:
+      unique_key: [item_code]
+      meta: {unit: wms}
