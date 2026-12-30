@@ -31,7 +31,8 @@ reviewer can read it.
 
 **Why:** Snowflake runs `EXECUTE DBT PROJECT` from a procedure only with caller's rights, while the app
 runs with its owner's rights. A task has neither problem. It also prevents overlapping runs and
-leaves a record.
+leaves a record. Creating a Gold project goes the same way, so the app itself never creates a database or a
+role.
 **Cost:** A few seconds before a request starts.
 
 ## 6. Decisions in Python, transformations in SQL

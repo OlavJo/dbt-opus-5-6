@@ -39,17 +39,21 @@ def dbt_in_snowflake(session: Session, env: Environment) -> DbtRunner:
 
 
 def dbt_on_this_machine(env: Environment, projects_folder: Path, profiles_folder: Path) -> DbtRunner:
-    """Run the project from its folder, for local development and the offline regression test."""
+    """Run the project from its folder, for local development and the offline regression test.
+
+    What dbt writes goes beside the profiles, so that two runs on one machine do not share files.
+    """
     def build(project: str, variables: dict) -> DbtOutcome:
         return run_dbt(projects_folder / project, profiles_folder, "build", "--target", env.target,
-                       "--vars", json.dumps(variables))
+                       "--vars", json.dumps(variables), "--target-path", str(profiles_folder / "target" / project))
     return build
 
 
 def run_dbt(project_folder: Path, profiles_folder: Path, *arguments: str) -> DbtOutcome:
     finished = subprocess.run(
         [str(Path(sys.executable).parent / "dbt"), "--no-use-colors", *arguments,
-         "--project-dir", str(project_folder), "--profiles-dir", str(profiles_folder)],
+         "--project-dir", str(project_folder), "--profiles-dir", str(profiles_folder),
+         "--log-path", str(profiles_folder / "logs")],
         capture_output=True, text=True, check=False,
         env=os.environ | {"DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
     )
