@@ -9,6 +9,8 @@ For data engineers. Example: the `supplier` table that the warehouse system alre
 3. Read the generated files. Change what the pattern does not cover:
    - Text that needs tidying, such as lower-case email addresses, belongs in the staging model.
    - Related tables from the same unit come together in the entity. `shop_customer.sql` is an example.
+   - The entity ends with `stored_by()`, which adds the audit columns. If it joins tables, pass on the
+     highest batch number, as `shop_customer.sql` does.
    - Business rules do not belong in Silver. If two analysts could disagree about it, leave it to Gold.
 4. Bring the interface up to date and check the rules, from `platform/`:
 

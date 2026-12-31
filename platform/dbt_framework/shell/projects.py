@@ -33,6 +33,12 @@ class CompiledProject:
         return interface_of(self.manifest, self.settings["interface_version"])
 
 
+def yml_files(folder: Path) -> dict[str, str]:
+    """The text of every yml file that describes models or snapshots, by path."""
+    return {path.relative_to(folder).as_posix(): path.read_text(encoding="utf-8")
+            for part in ("models", "snapshots") for path in sorted((folder / part).rglob("*.yml"))}
+
+
 def project_folders() -> tuple[Path, ...]:
     """Silver first, then Gold, then cross-domain."""
     order = {"silver": 0, "gold": 1, "cross_domain": 2}

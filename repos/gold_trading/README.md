@@ -9,4 +9,4 @@ tables of Sales and Inventory, and never works out a sale or a stock level for i
 | `models/published` | What others may read. Every column has a type and a description. |
 | `framework` | Generated. The tables this project may use, with descriptions. Do not edit. |
 
-`framework.yml` lists what this project reads. To add a model, choose **Draft a model** in the app.
+`framework.yml` lists what this project reads. To add a model, choose **Build a model** in the app.

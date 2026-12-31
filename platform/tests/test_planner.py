@@ -1,7 +1,9 @@
-import pytest
-from builders import project, verdict
+from dataclasses import replace
 
-from dbt_framework.core.planner import can_start, failed_upstreams, gold_order, needs_run, next_silver_cycle
+import pytest
+from builders import project, state, verdict
+
+from dbt_framework.core.planner import can_start, failed_upstreams, gold_order, has_work, needs_run, next_silver_cycle
 
 
 def test_nothing_ready_means_no_cycle():
@@ -15,6 +17,12 @@ def test_each_unit_moves_one_batch_at_a_time():
     assert cycle.batches == {"wms": 2}
     assert cycle.batch_ceiling == {"crm": 1, "wms": 2}
     assert cycle.as_of == {"crm": "2026-03-02 22:00:00", "wms": "2026-03-03 22:00:00"}
+
+
+def test_a_changed_silver_is_built_again_on_what_it_has_read():
+    cycle = next_silver_cycle((verdict("crm", 1, "processed"), verdict("crm", 2, "held")), is_changed=True)
+    assert (cycle.batches, cycle.batch_ceiling) == ({}, {"crm": 1})
+    assert next_silver_cycle((verdict("crm", 1, "held"),), is_changed=True) is None
 
 
 def test_skipped_batches_are_passed_on():
@@ -52,3 +60,11 @@ def test_gold_does_not_start_before_what_it_reads_has_ever_run():
 ])
 def test_when_a_project_needs_to_run(status, refreshed, expected):
     assert needs_run(project("gold_sales", "silver"), {"gold_sales": status}, frozenset(refreshed)) is expected
+
+
+def test_there_is_work_only_when_a_run_would_change_something():
+    landed = state(verdicts=(verdict("crm", 1, "ready"),))
+    assert has_work(landed)
+    assert has_work(state(projects=(replace(project("silver", layer="silver"), is_changed=True),)))
+    assert not has_work(state(verdicts=()))
+    assert not has_work(state(verdicts=(verdict("crm", 1, "held"),)))

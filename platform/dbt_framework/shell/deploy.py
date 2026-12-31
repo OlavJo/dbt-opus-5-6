@@ -76,6 +76,14 @@ def publish_files(session: Session, env: Environment, project: str, files: dict[
                          f"default_target = '{env.target}' auto_compile = false")
 
 
+def add_files(session: Session, env: Environment, project: str, files: dict[str, bytes]) -> None:
+    """Add files to a live dbt project, or replace them. The other files stay."""
+    folder = f"@{env.app}.project_files/{project}"
+    for path, content in files.items():
+        _put(session, content, f"{folder}/{path}")
+    execute(session, f"alter dbt project {env.app}.{project} deploy from '{folder}'")
+
+
 def deploy_worker(session: Session, env: Environment) -> None:
     _put(session, package_zip(), f"@{env.app}.code/dbt_framework.zip")
     run_script(session, read_all("sql")["worker.sql"], env=env.name)

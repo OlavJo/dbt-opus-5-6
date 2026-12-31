@@ -2,19 +2,24 @@
 
 import streamlit as st
 
-from common import DEMO, fetch, get_session, request, show_progress, show_table, status_badge, when
+from common import DEMO, STATUS_STYLE, fetch, get_session, request, show_progress, show_table, status_badge, when
 from dbt_framework.shell.database import query
 
 
+def outcome(run: dict) -> str:
+    """A run is done. Only a project can be up to date."""
+    return "done" if run["status"] == "success" else run["status"]
+
+
 def show_run(run: dict) -> None:
-    st.markdown(f"{status_badge(run['status'])} **{run['run_id']}** · {run['reason']}")
+    st.markdown(f"{status_badge(outcome(run))} **{run['run_id']}** · {run['reason']}")
     st.caption(f"Started by {run['requested_by']}, {when(run['started_at'])}. {run['message'] or ''}")
     steps = query(get_session(), "select *, datediff(second, started_at, finished_at) as seconds "
                                  f"from {DEMO.ops}.step_run where run_id = ? order by step_no", run["run_id"])
     for step in steps:
         show_step(step)
     if not steps:
-        st.caption("No project had anything to do.")
+        st.caption("No new batch had landed, and every project was up to date.")
 
 
 def show_step(step: dict) -> None:
@@ -46,6 +51,8 @@ for problem in problems:
 if not runs:
     st.info("Nothing has run yet.")
     st.stop()
-labels = {r["run_id"]: f"{r['run_id']} · {r['reason']} · {r['status']}" for r in runs}
-selected = st.selectbox("Run", list(labels), format_func=labels.get)
+labels = {r["run_id"]: f"{r['run_id']} · {r['reason']} · {STATUS_STYLE[outcome(r)][0]}" for r in runs}
+asked_for = st.session_state.pop("run_to_show", None)
+selected = st.selectbox("Run", list(labels), format_func=labels.get,
+                        index=list(labels).index(asked_for) if asked_for in labels else 0)
 show_run(next(r for r in runs if r["run_id"] == selected))

@@ -93,3 +93,23 @@ project cannot harm anyone else.
 
 **Why:** It needs no compute pool and no network access to install packages.
 **Cost:** The app is limited to the Streamlit versions Snowflake offers there. It uses 1.52.2.
+
+## 16. One page builds both a model and its project
+
+**Why:** An analyst has a question, not a project. Choosing the data first means the page can work out the
+layer and what the project reads, and ends with a table instead of an empty shell.
+**Cost:** A project cannot be created without a first table.
+
+## 17. The app can add a table to a live project
+
+**Why:** Being able to see the result at once matters most while a table takes shape. The page offers the
+files for the repository, which stays the master copy.
+**Cost:** Until the files are in the repository, the next deployment of that project removes the table's
+model. In real use this belongs in a development environment.
+
+## 18. Audit columns depend on the run, so the regression test leaves two of them out
+
+**Why:** `step_id` and `loaded_at` differ in every run. `batch_seq` does not, so it is compared.
+dbt copies the previous row when a record is deleted, audit columns included. A hook after each snapshot
+corrects those rows.
+**Cost:** One update statement after each snapshot.

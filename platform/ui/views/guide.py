@@ -28,9 +28,8 @@ STEPS = [
      "Read what each item suggests.", "views/attention.py", "Needs attention"),
     ("See a business check fail", "Deliver loads 6 to 8. In load 8, Sales meets a category nobody has agreed. "
      "Trading waits for Sales, and Inventory carries on.", "views/home.py", "Home"),
-    ("Draft your own model", "Choose a table and add what you need to know about its rows.", "views/draft_model.py",
-     "Draft a model"),
-    ("Start your own project", "Create a Gold project and build it.", "views/new_project.py", "New Gold project"),
+    ("Build your own table", "Choose a table, add what you need to know about its rows, and save it in a Gold "
+     "project of your own.", "views/build_model.py", "Build a model"),
 ]
 for number, (heading, text, page, label) in enumerate(STEPS, start=1):
     words, link = st.columns([4, 1], vertical_alignment="center")

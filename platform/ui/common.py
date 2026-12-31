@@ -10,16 +10,19 @@ import streamlit as st
 from snowflake.snowpark import Session
 
 from dbt_framework.core.attention import needs_attention
+from dbt_framework.core.definition import ModelDefinition
 from dbt_framework.core.interface import Interface
 from dbt_framework.core.model import AttentionItem, PlatformState
 from dbt_framework.shell.database import Environment, query
-from dbt_framework.shell.onboarding import read_interfaces
+from dbt_framework.shell.onboarding import column_types, read_definitions, read_interfaces
 from dbt_framework.shell.state import read_state
 from dbt_framework.shell.worker import REQUEST_NAMES, submit, wake_task
 
 DEMO = Environment("DEMO")
 REGRESSION = Environment("CI")
 IS_OFFLINE = os.environ.get("FRAMEWORK_OFFLINE") == "1"
+
+LAST_REQUEST = "last_request"
 
 # One word, one colour and one icon per status, used the same way on every page.
 STATUS_STYLE = {
@@ -30,6 +33,9 @@ STATUS_STYLE = {
     "running": ("Running", "blue", ":material/progress_activity:"),
     "waiting": ("Waiting", "gray", ":material/schedule:"),
     "stopped": ("Stopped", "red", ":material/error:"),
+    "pass": ("Passed", "green", ":material/check:"),
+    "nothing": ("Nothing to do", "gray", ":material/remove:"),
+    "changed": ("Changed, not built yet", "blue", ":material/build:"),
     "never": ("Never run", "gray", ":material/radio_button_unchecked:"),
     "processed": ("In Silver", "green", ":material/check_circle:"),
     "ready": ("Ready", "blue", ":material/schedule:"),
@@ -73,6 +79,16 @@ def interfaces() -> tuple[Interface, ...]:
     return read_interfaces(get_session(), DEMO)
 
 
+@st.cache_data(ttl=60, show_spinner=False)
+def definitions(project: str) -> tuple[ModelDefinition, ...]:
+    return read_definitions(get_session(), DEMO, project)
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def snowflake_types(sql: str) -> dict[str, str]:
+    return column_types(get_session(), sql)
+
+
 @st.cache_data(ttl=10, show_spinner=False)
 def fetch(sql: str, *params: object) -> pd.DataFrame:
     """Rows for display, with readable column names left as they are in Snowflake."""
@@ -86,9 +102,26 @@ def refresh() -> None:
 def request(kind: str, environment: Environment = DEMO, **arguments: str) -> None:
     """Ask the worker to do something, then draw the page again so that it shows the progress."""
     wake = _wake_offline if IS_OFFLINE else wake_task
-    submit(get_session(), environment, wake, kind, viewer(), **arguments)
+    st.session_state[LAST_REQUEST] = submit(get_session(), environment, wake, kind, viewer(), **arguments)
     refresh()
     st.rerun()
+
+
+def request_result() -> dict:
+    """Status and message of the last request in this session. Empty when there is none, or it was reset."""
+    rows = query(get_session(), f"select status, message from {DEMO.ops}.run_request where request_id = ?",
+                 st.session_state.get(LAST_REQUEST, ""))
+    return rows[0] if rows else {}
+
+
+def forget_request() -> None:
+    st.session_state.pop(LAST_REQUEST, None)
+
+
+def open_page_with(page: str, **state: object) -> None:
+    """Go to another page with something already chosen there."""
+    st.session_state.update(state)
+    st.switch_page(page)
 
 
 def _wake_offline(session: Session, environment: Environment) -> None:
@@ -140,6 +173,16 @@ def _step_line(step: dict) -> str:
     seconds = f" · {step['seconds']} s" if step["seconds"] is not None else ""
     status = "done" if step["status"] == "success" else step["status"]
     return f"{status_badge(status)} {step['project']}{batches}{seconds}"
+
+
+def keep_choices() -> None:
+    """Remember every choice whose key starts with "keep.", because Streamlit drops it when its page is left.
+
+    A copy is needed. Only setting the value again is not enough while the sidebar refreshes itself.
+    """
+    kept = st.session_state.setdefault("kept_choices", {})
+    kept.update({key: st.session_state[key] for key in st.session_state if str(key).startswith("keep.")})
+    st.session_state.update(kept)
 
 
 def offer_environment_status() -> None:

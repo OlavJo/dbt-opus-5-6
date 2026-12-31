@@ -9,6 +9,9 @@ from dbt_framework.core.model import BatchVerdict, SourceUnit
 CELL_COLOURS = {"green": "#CDE8DC", "red": "#F6C9C4", "orange": "#FBE3BF", "blue": "#CFE0F5", "gray": "#E6E8EB"}
 
 
+AUDIT = "_batch_seq, _row_no, _extracted_at, _loaded_at"
+
+
 def batch_grid(verdicts: tuple[BatchVerdict, ...]) -> None:
     """One row per unit, one column per batch."""
     grid = pd.DataFrame([{"Unit": v.unit, "Batch": v.batch_seq, "State": STATUS_STYLE[v.state][0]} for v in verdicts])
@@ -34,7 +37,8 @@ def show_batch(unit: SourceUnit, verdict: BatchVerdict) -> None:
         pattern = known[row.table_name].load_pattern.replace("_", " ") if row.table_name in known \
             else "not read by Silver"
         st.markdown(f"**{row.table_name}** · {pattern}")
-        show_table(fetch(f"select * exclude (_batch_seq, _extracted_at, _loaded_at) "
+        # Business columns first, then what the loader added to each row.
+        show_table(fetch(f"select * exclude ({AUDIT}), {AUDIT} "
                          f"from {unit.database}.{unit.schema}.{row.table_name} where _batch_seq = ? order by _row_no",
                          verdict.batch_seq))
 

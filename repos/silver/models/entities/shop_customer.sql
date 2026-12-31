@@ -20,7 +20,8 @@ combined as (
         customer.marketing_opt_in,
         customer.registered_at,
         -- The version starts when the later of the two rows changed.
-        greatest(customer.effective_at, coalesce(address.effective_at, customer.effective_at)) as effective_at
+        greatest(customer.effective_at, coalesce(address.effective_at, customer.effective_at)) as effective_at,
+        greatest(customer.batch_seq, coalesce(address.batch_seq, customer.batch_seq)) as batch_seq
     from customer
     left join address
         on address.customer_id = customer.customer_id
@@ -28,7 +29,8 @@ combined as (
 )
 
 select
-    *,
+    * exclude (batch_seq),
+    {{ stored_by() }},
     {{ row_hash([
         'first_name', 'last_name', 'email', 'street', 'city', 'postcode',
         'marketing_opt_in', 'registered_at'

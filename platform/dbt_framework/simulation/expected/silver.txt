@@ -1,135 +1,135 @@
 ## customer
-customer_id | first_name | last_name | email | street | city | postcode | marketing_opt_in | registered_at | changed_at | is_deleted
-C001 | Aroha | Ngata | aroha.ngata@example.com | 14 Aro Street | Wellington | 6021 | True | 2025-11-03 09:12:00 | 2025-11-03 09:12:00 | False
-C002 | Ben | Carter | ben.carter@example.com | 41 Queen Street | Richmond | 7020 | False | 2025-11-20 18:40:00 | 2026-03-03 08:20:00 | False
-C003 | Chloe | Singh | chloe.singh@example.com | 88 Karaka Road | Auckland | 1010 | True | 2026-01-08 07:55:00 | 2026-03-08 10:10:00 | False
-C004 | Dev | Patel | dev.patel@example.com | 21 Harbour Tce | Dunedin | 9016 | True | 2026-01-15 20:01:00 | 2026-03-04 22:00:00 | True
-C005 | Ella | Brown | ella.brown@example.com | 7 Avon Crescent | Christchurch | 8011 | True | 2026-02-02 12:30:00 | 2026-02-02 12:30:00 | False
-C006 | Finn | Walker | finn.walker@example.com | 5 Rata Street | Hamilton | 3204 | True | 2026-03-05 08:15:00 | 2026-03-05 08:15:00 | False
+customer_id | first_name | last_name | email | street | city | postcode | marketing_opt_in | registered_at | changed_at | is_deleted | batch_seq
+C001 | Aroha | Ngata | aroha.ngata@example.com | 14 Aro Street | Wellington | 6021 | True | 2025-11-03 09:12:00 | 2025-11-03 09:12:00 | False | 1
+C002 | Ben | Carter | ben.carter@example.com | 41 Queen Street | Richmond | 7020 | False | 2025-11-20 18:40:00 | 2026-03-03 08:20:00 | False | 2
+C003 | Chloe | Singh | chloe.singh@example.com | 88 Karaka Road | Auckland | 1010 | True | 2026-01-08 07:55:00 | 2026-03-08 10:10:00 | False | 7
+C004 | Dev | Patel | dev.patel@example.com | 21 Harbour Tce | Dunedin | 9016 | True | 2026-01-15 20:01:00 | 2026-03-04 22:00:00 | True | 3
+C005 | Ella | Brown | ella.brown@example.com | 7 Avon Crescent | Christchurch | 8011 | True | 2026-02-02 12:30:00 | 2026-02-02 12:30:00 | False | 1
+C006 | Finn | Walker | finn.walker@example.com | 5 Rata Street | Hamilton | 3204 | True | 2026-03-05 08:15:00 | 2026-03-05 08:15:00 | False | 4
 
 ## customer_history
-customer_id | first_name | last_name | email | street | city | postcode | marketing_opt_in | registered_at | version_no | valid_from | valid_to | is_current | is_deleted
-C001 | Aroha | Ngata | aroha.ngata@example.com | 14 Aro Street | Wellington | 6021 | True | 2025-11-03 09:12:00 | 1 | 2025-11-03 09:12:00 |  | True | False
-C002 | Ben | Carter | ben.carter@example.com | 3 Trafalgar Lane | Nelson | 7010 | False | 2025-11-20 18:40:00 | 1 | 2025-11-20 18:40:00 | 2026-03-03 08:20:00 | False | False
-C002 | Ben | Carter | ben.carter@example.com | 41 Queen Street | Richmond | 7020 | False | 2025-11-20 18:40:00 | 2 | 2026-03-03 08:20:00 |  | True | False
-C003 | Chloe | Singh | chloe.singh@example.com | 88 Karaka Road | Auckland | 1010 | False | 2026-01-08 07:55:00 | 1 | 2026-01-08 07:55:00 | 2026-03-08 10:10:00 | False | False
-C003 | Chloe | Singh | chloe.singh@example.com | 88 Karaka Road | Auckland | 1010 | True | 2026-01-08 07:55:00 | 2 | 2026-03-08 10:10:00 |  | True | False
-C004 | Dev | Patel | dev.patel@example.com | 21 Harbour Tce | Dunedin | 9016 | True | 2026-01-15 20:01:00 | 1 | 2026-01-15 20:01:00 | 2026-03-04 22:00:00 | False | False
-C004 | Dev | Patel | dev.patel@example.com | 21 Harbour Tce | Dunedin | 9016 | True | 2026-01-15 20:01:00 | 2 | 2026-03-04 22:00:00 |  | True | True
-C005 | Ella | Brown | ella.brown@example.com | 7 Avon Crescent | Christchurch | 8011 | True | 2026-02-02 12:30:00 | 1 | 2026-02-02 12:30:00 |  | True | False
-C006 | Finn | Walker | finn.walker@example.com | 5 Rata Street | Hamilton | 3204 | True | 2026-03-05 08:15:00 | 1 | 2026-03-05 08:15:00 |  | True | False
+customer_id | first_name | last_name | email | street | city | postcode | marketing_opt_in | registered_at | version_no | valid_from | valid_to | is_current | is_deleted | batch_seq
+C001 | Aroha | Ngata | aroha.ngata@example.com | 14 Aro Street | Wellington | 6021 | True | 2025-11-03 09:12:00 | 1 | 2025-11-03 09:12:00 |  | True | False | 1
+C002 | Ben | Carter | ben.carter@example.com | 3 Trafalgar Lane | Nelson | 7010 | False | 2025-11-20 18:40:00 | 1 | 2025-11-20 18:40:00 | 2026-03-03 08:20:00 | False | False | 1
+C002 | Ben | Carter | ben.carter@example.com | 41 Queen Street | Richmond | 7020 | False | 2025-11-20 18:40:00 | 2 | 2026-03-03 08:20:00 |  | True | False | 2
+C003 | Chloe | Singh | chloe.singh@example.com | 88 Karaka Road | Auckland | 1010 | False | 2026-01-08 07:55:00 | 1 | 2026-01-08 07:55:00 | 2026-03-08 10:10:00 | False | False | 1
+C003 | Chloe | Singh | chloe.singh@example.com | 88 Karaka Road | Auckland | 1010 | True | 2026-01-08 07:55:00 | 2 | 2026-03-08 10:10:00 |  | True | False | 7
+C004 | Dev | Patel | dev.patel@example.com | 21 Harbour Tce | Dunedin | 9016 | True | 2026-01-15 20:01:00 | 1 | 2026-01-15 20:01:00 | 2026-03-04 22:00:00 | False | False | 1
+C004 | Dev | Patel | dev.patel@example.com | 21 Harbour Tce | Dunedin | 9016 | True | 2026-01-15 20:01:00 | 2 | 2026-03-04 22:00:00 |  | True | True | 3
+C005 | Ella | Brown | ella.brown@example.com | 7 Avon Crescent | Christchurch | 8011 | True | 2026-02-02 12:30:00 | 1 | 2026-02-02 12:30:00 |  | True | False | 1
+C006 | Finn | Walker | finn.walker@example.com | 5 Rata Street | Hamilton | 3204 | True | 2026-03-05 08:15:00 | 1 | 2026-03-05 08:15:00 |  | True | False | 4
 
 ## loyalty_account
-account_no | full_name | email | loyalty_tier | joined_on | changed_at | is_deleted
-90001 | NGATA, Aroha | aroha.ngata@example.com | GOLD | 2019-05-12 | 2026-03-02 22:00:00 | False
-90002 | CARTER, Ben | ben.carter@example.com | SILVER | 2021-08-03 | 2026-03-02 22:00:00 | False
-90003 | SINGH, Chloe | chloe.singh@example.com | SILVER | 2026-01-20 | 2026-03-03 22:00:00 | False
-90004 | HUGHES, Fred | fred.hughes@example.com | BRONZE | 2018-09-30 | 2026-03-04 22:00:00 | True
-90005 | BROWN, Ella | ella.brown@example.com | SILVER | 2026-02-14 | 2026-03-02 22:00:00 | False
-90006 | WALKER, Finn | finn.walker@example.com | BRONZE | 2026-02-28 | 2026-03-07 22:00:00 | False
+account_no | full_name | email | loyalty_tier | joined_on | changed_at | is_deleted | batch_seq
+90001 | NGATA, Aroha | aroha.ngata@example.com | GOLD | 2019-05-12 | 2026-03-02 22:00:00 | False | 1
+90002 | CARTER, Ben | ben.carter@example.com | SILVER | 2021-08-03 | 2026-03-02 22:00:00 | False | 1
+90003 | SINGH, Chloe | chloe.singh@example.com | SILVER | 2026-01-20 | 2026-03-03 22:00:00 | False | 2
+90004 | HUGHES, Fred | fred.hughes@example.com | BRONZE | 2018-09-30 | 2026-03-04 22:00:00 | True | 3
+90005 | BROWN, Ella | ella.brown@example.com | SILVER | 2026-02-14 | 2026-03-02 22:00:00 | False | 1
+90006 | WALKER, Finn | finn.walker@example.com | BRONZE | 2026-02-28 | 2026-03-07 22:00:00 | False | 6
 
 ## loyalty_account_history
-account_no | full_name | email | loyalty_tier | joined_on | version_no | valid_from | valid_to | is_current | is_deleted
-90001 | NGATA, Aroha | aroha.ngata@example.com | GOLD | 2019-05-12 | 1 | 2026-03-02 22:00:00 |  | True | False
-90002 | CARTER, Ben | ben.carter@example.com | SILVER | 2021-08-03 | 1 | 2026-03-02 22:00:00 |  | True | False
-90003 | SINGH, Chloe | chloe.singh@example.com | BRONZE | 2026-01-20 | 1 | 2026-03-02 22:00:00 | 2026-03-03 22:00:00 | False | False
-90003 | SINGH, Chloe | chloe.singh@example.com | SILVER | 2026-01-20 | 2 | 2026-03-03 22:00:00 |  | True | False
-90004 | HUGHES, Fred | fred.hughes@example.com | BRONZE | 2018-09-30 | 1 | 2026-03-02 22:00:00 | 2026-03-04 22:00:00 | False | False
-90004 | HUGHES, Fred | fred.hughes@example.com | BRONZE | 2018-09-30 | 2 | 2026-03-04 22:00:00 |  | True | True
-90005 | BROWN, Ella | ella.brown@example.com | SILVER | 2026-02-14 | 1 | 2026-03-02 22:00:00 |  | True | False
-90006 | WALKER, Finn | finn.walker@example.com | BRONZE | 2026-02-28 | 1 | 2026-03-07 22:00:00 |  | True | False
+account_no | full_name | email | loyalty_tier | joined_on | version_no | valid_from | valid_to | is_current | is_deleted | batch_seq
+90001 | NGATA, Aroha | aroha.ngata@example.com | GOLD | 2019-05-12 | 1 | 2026-03-02 22:00:00 |  | True | False | 1
+90002 | CARTER, Ben | ben.carter@example.com | SILVER | 2021-08-03 | 1 | 2026-03-02 22:00:00 |  | True | False | 1
+90003 | SINGH, Chloe | chloe.singh@example.com | BRONZE | 2026-01-20 | 1 | 2026-03-02 22:00:00 | 2026-03-03 22:00:00 | False | False | 1
+90003 | SINGH, Chloe | chloe.singh@example.com | SILVER | 2026-01-20 | 2 | 2026-03-03 22:00:00 |  | True | False | 2
+90004 | HUGHES, Fred | fred.hughes@example.com | BRONZE | 2018-09-30 | 1 | 2026-03-02 22:00:00 | 2026-03-04 22:00:00 | False | False | 1
+90004 | HUGHES, Fred | fred.hughes@example.com | BRONZE | 2018-09-30 | 2 | 2026-03-04 22:00:00 |  | True | True | 3
+90005 | BROWN, Ella | ella.brown@example.com | SILVER | 2026-02-14 | 1 | 2026-03-02 22:00:00 |  | True | False | 1
+90006 | WALKER, Finn | finn.walker@example.com | BRONZE | 2026-02-28 | 1 | 2026-03-07 22:00:00 |  | True | False | 6
 
 ## order_line
-order_id | line_no | sku | quantity | unit_price | changed_at | is_deleted
-O1001 | 1 | TNT-001 | 1 | 549.00 | 2026-03-01 10:05:00 | False
-O1001 | 2 | BTL-003 | 2 | 39.90 | 2026-03-01 10:05:00 | False
-O1002 | 1 | PCK-002 | 1 | 289.00 | 2026-03-02 09:30:00 | False
-O1003 | 1 | BTL-003 | 3 | 42.50 | 2026-03-03 11:20:00 | False
-O1003 | 2 | JKT-004 | 1 | 319.00 | 2026-03-03 11:20:00 | False
-O1004 | 1 | STV-005 | 2 | 135.00 | 2026-03-04 13:45:00 | False
-O1005 | 1 | TNT-001 | 1 | 549.00 | 2026-03-05 12:05:00 | False
-O1005 | 2 | BTL-003 | 2 | 42.50 | 2026-03-07 08:40:00 | False
-O1006 | 1 | PCK-002 | 1 | 289.00 | 2026-03-06 19:22:00 | False
-O1007 | 1 | ROP-006 | 1 | 379.00 | 2026-03-09 12:15:00 | False
+order_id | line_no | sku | quantity | unit_price | changed_at | is_deleted | batch_seq
+O1001 | 1 | TNT-001 | 1 | 549.00 | 2026-03-01 10:05:00 | False | 1
+O1001 | 2 | BTL-003 | 2 | 39.90 | 2026-03-01 10:05:00 | False | 1
+O1002 | 1 | PCK-002 | 1 | 289.00 | 2026-03-02 09:30:00 | False | 1
+O1003 | 1 | BTL-003 | 3 | 42.50 | 2026-03-03 11:20:00 | False | 2
+O1003 | 2 | JKT-004 | 1 | 319.00 | 2026-03-03 11:20:00 | False | 2
+O1004 | 1 | STV-005 | 2 | 135.00 | 2026-03-04 13:45:00 | False | 3
+O1005 | 1 | TNT-001 | 1 | 549.00 | 2026-03-05 12:05:00 | False | 4
+O1005 | 2 | BTL-003 | 2 | 42.50 | 2026-03-07 08:40:00 | False | 6
+O1006 | 1 | PCK-002 | 1 | 289.00 | 2026-03-06 19:22:00 | False | 5
+O1007 | 1 | ROP-006 | 1 | 379.00 | 2026-03-09 12:15:00 | False | 8
 
 ## order_line_history
-order_id | line_no | sku | quantity | unit_price | version_no | valid_from | valid_to | is_current | is_deleted
-O1001 | 1 | TNT-001 | 1 | 549.00 | 1 | 2026-03-01 10:05:00 |  | True | False
-O1001 | 2 | BTL-003 | 2 | 39.90 | 1 | 2026-03-01 10:05:00 |  | True | False
-O1002 | 1 | PCK-002 | 1 | 289.00 | 1 | 2026-03-02 09:30:00 |  | True | False
-O1003 | 1 | BTL-003 | 3 | 42.50 | 1 | 2026-03-03 11:20:00 |  | True | False
-O1003 | 2 | JKT-004 | 1 | 319.00 | 1 | 2026-03-03 11:20:00 |  | True | False
-O1004 | 1 | STV-005 | 2 | 135.00 | 1 | 2026-03-04 13:45:00 |  | True | False
-O1005 | 1 | TNT-001 | 1 | 549.00 | 1 | 2026-03-05 12:05:00 |  | True | False
-O1005 | 2 | BTL-003 | 2 | 42.50 | 1 | 2026-03-07 08:40:00 |  | True | False
-O1006 | 1 | PCK-002 | 1 | 289.00 | 1 | 2026-03-06 19:22:00 |  | True | False
-O1007 | 1 | ROP-006 | 1 | 379.00 | 1 | 2026-03-09 12:15:00 |  | True | False
+order_id | line_no | sku | quantity | unit_price | version_no | valid_from | valid_to | is_current | is_deleted | batch_seq
+O1001 | 1 | TNT-001 | 1 | 549.00 | 1 | 2026-03-01 10:05:00 |  | True | False | 1
+O1001 | 2 | BTL-003 | 2 | 39.90 | 1 | 2026-03-01 10:05:00 |  | True | False | 1
+O1002 | 1 | PCK-002 | 1 | 289.00 | 1 | 2026-03-02 09:30:00 |  | True | False | 1
+O1003 | 1 | BTL-003 | 3 | 42.50 | 1 | 2026-03-03 11:20:00 |  | True | False | 2
+O1003 | 2 | JKT-004 | 1 | 319.00 | 1 | 2026-03-03 11:20:00 |  | True | False | 2
+O1004 | 1 | STV-005 | 2 | 135.00 | 1 | 2026-03-04 13:45:00 |  | True | False | 3
+O1005 | 1 | TNT-001 | 1 | 549.00 | 1 | 2026-03-05 12:05:00 |  | True | False | 4
+O1005 | 2 | BTL-003 | 2 | 42.50 | 1 | 2026-03-07 08:40:00 |  | True | False | 6
+O1006 | 1 | PCK-002 | 1 | 289.00 | 1 | 2026-03-06 19:22:00 |  | True | False | 5
+O1007 | 1 | ROP-006 | 1 | 379.00 | 1 | 2026-03-09 12:15:00 |  | True | False | 8
 
 ## product
-sku | product_name | category | unit_price | changed_at | is_deleted
-BTL-003 | Steel Bottle 1L | Hydration | 42.50 | 2026-03-03 06:00:00 | False
-JKT-004 | Rain Shell Jacket | Clothing | 319.00 | 2025-10-01 08:00:00 | False
-PCK-002 | Summit 45L Pack | Packs | 289.00 | 2025-10-01 08:00:00 | False
-ROP-006 | Dynamic Rope 60m | Accessories | 379.00 | 2026-03-10 08:30:00 | False
-STV-005 | Trail Stove Mk2 | Cooking | 135.00 | 2026-03-04 08:30:00 | False
-TNT-001 | Ridge 2P Tent | Shelter | 549.00 | 2025-10-01 08:00:00 | False
+sku | product_name | category | unit_price | changed_at | is_deleted | batch_seq
+BTL-003 | Steel Bottle 1L | Hydration | 42.50 | 2026-03-03 06:00:00 | False | 2
+JKT-004 | Rain Shell Jacket | Clothing | 319.00 | 2025-10-01 08:00:00 | False | 1
+PCK-002 | Summit 45L Pack | Packs | 289.00 | 2025-10-01 08:00:00 | False | 1
+ROP-006 | Dynamic Rope 60m | Accessories | 379.00 | 2026-03-10 08:30:00 | False | 9
+STV-005 | Trail Stove Mk2 | Cooking | 135.00 | 2026-03-04 08:30:00 | False | 3
+TNT-001 | Ridge 2P Tent | Shelter | 549.00 | 2025-10-01 08:00:00 | False | 1
 
 ## product_history
-sku | product_name | category | unit_price | version_no | valid_from | valid_to | is_current | is_deleted
-BTL-003 | Steel Bottle 1L | Hydration | 39.90 | 1 | 2025-10-01 08:00:00 | 2026-03-03 06:00:00 | False | False
-BTL-003 | Steel Bottle 1L | Hydration | 42.50 | 2 | 2026-03-03 06:00:00 |  | True | False
-JKT-004 | Rain Shell Jacket | Clothing | 319.00 | 1 | 2025-10-01 08:00:00 |  | True | False
-PCK-002 | Summit 45L Pack | Packs | 289.00 | 1 | 2025-10-01 08:00:00 |  | True | False
-ROP-006 | Dynamic Rope 60m | Accessories | 379.00 | 2 | 2026-03-10 08:30:00 |  | True | False
-ROP-006 | Dynamic Rope 60m | Climbing | 379.00 | 1 | 2026-03-09 07:00:00 | 2026-03-10 08:30:00 | False | False
-STV-005 | Trail Stove Mk2 | Cooking | 135.00 | 2 | 2026-03-04 08:30:00 |  | True | False
-STV-005 | Trail Stove | Cooking | 129.00 | 1 | 2025-10-01 08:00:00 | 2026-03-04 08:30:00 | False | False
-TNT-001 | Ridge 2P Tent | Shelter | 549.00 | 1 | 2025-10-01 08:00:00 |  | True | False
+sku | product_name | category | unit_price | version_no | valid_from | valid_to | is_current | is_deleted | batch_seq
+BTL-003 | Steel Bottle 1L | Hydration | 39.90 | 1 | 2025-10-01 08:00:00 | 2026-03-03 06:00:00 | False | False | 1
+BTL-003 | Steel Bottle 1L | Hydration | 42.50 | 2 | 2026-03-03 06:00:00 |  | True | False | 2
+JKT-004 | Rain Shell Jacket | Clothing | 319.00 | 1 | 2025-10-01 08:00:00 |  | True | False | 1
+PCK-002 | Summit 45L Pack | Packs | 289.00 | 1 | 2025-10-01 08:00:00 |  | True | False | 1
+ROP-006 | Dynamic Rope 60m | Accessories | 379.00 | 2 | 2026-03-10 08:30:00 |  | True | False | 9
+ROP-006 | Dynamic Rope 60m | Climbing | 379.00 | 1 | 2026-03-09 07:00:00 | 2026-03-10 08:30:00 | False | False | 8
+STV-005 | Trail Stove Mk2 | Cooking | 135.00 | 2 | 2026-03-04 08:30:00 |  | True | False | 3
+STV-005 | Trail Stove | Cooking | 129.00 | 1 | 2025-10-01 08:00:00 | 2026-03-04 08:30:00 | False | False | 1
+TNT-001 | Ridge 2P Tent | Shelter | 549.00 | 1 | 2025-10-01 08:00:00 |  | True | False | 1
 
 ## sales_order
-order_id | customer_id | order_status | ordered_at | changed_at | is_deleted
-O1001 | C001 | SHIPPED | 2026-03-01 10:05:00 | 2026-03-01 10:05:00 | False
-O1002 | C002 | RETURNED | 2026-03-02 09:30:00 | 2026-03-10 14:20:00 | False
-O1003 | C003 | CANCELLED | 2026-03-03 11:20:00 | 2026-03-04 09:10:00 | False
-O1004 | C005 | SHIPPED | 2026-03-04 13:45:00 | 2026-03-05 09:00:00 | False
-O1005 | C002 | SHIPPED | 2026-03-05 12:05:00 | 2026-03-06 09:00:00 | False
-O1006 | C006 | SHIPPED | 2026-03-06 19:22:00 | 2026-03-07 09:00:00 | False
-O1007 | C001 | SHIPPED | 2026-03-09 12:15:00 | 2026-03-10 09:00:00 | False
+order_id | customer_id | order_status | ordered_at | changed_at | is_deleted | batch_seq
+O1001 | C001 | SHIPPED | 2026-03-01 10:05:00 | 2026-03-01 10:05:00 | False | 1
+O1002 | C002 | RETURNED | 2026-03-02 09:30:00 | 2026-03-10 14:20:00 | False | 9
+O1003 | C003 | CANCELLED | 2026-03-03 11:20:00 | 2026-03-04 09:10:00 | False | 3
+O1004 | C005 | SHIPPED | 2026-03-04 13:45:00 | 2026-03-05 09:00:00 | False | 4
+O1005 | C002 | SHIPPED | 2026-03-05 12:05:00 | 2026-03-06 09:00:00 | False | 5
+O1006 | C006 | SHIPPED | 2026-03-06 19:22:00 | 2026-03-07 09:00:00 | False | 6
+O1007 | C001 | SHIPPED | 2026-03-09 12:15:00 | 2026-03-10 09:00:00 | False | 9
 
 ## sales_order_history
-order_id | customer_id | order_status | ordered_at | version_no | valid_from | valid_to | is_current | is_deleted
-O1001 | C001 | SHIPPED | 2026-03-01 10:05:00 | 1 | 2026-03-01 10:05:00 |  | True | False
-O1002 | C002 | PLACED | 2026-03-02 09:30:00 | 1 | 2026-03-02 09:30:00 | 2026-03-03 10:00:00 | False | False
-O1002 | C002 | RETURNED | 2026-03-02 09:30:00 | 3 | 2026-03-10 14:20:00 |  | True | False
-O1002 | C002 | SHIPPED | 2026-03-02 09:30:00 | 2 | 2026-03-03 10:00:00 | 2026-03-10 14:20:00 | False | False
-O1003 | C003 | CANCELLED | 2026-03-03 11:20:00 | 2 | 2026-03-04 09:10:00 |  | True | False
-O1003 | C003 | PLACED | 2026-03-03 11:20:00 | 1 | 2026-03-03 11:20:00 | 2026-03-04 09:10:00 | False | False
-O1004 | C005 | PLACED | 2026-03-04 13:45:00 | 1 | 2026-03-04 13:45:00 | 2026-03-05 09:00:00 | False | False
-O1004 | C005 | SHIPPED | 2026-03-04 13:45:00 | 2 | 2026-03-05 09:00:00 |  | True | False
-O1005 | C002 | PLACED | 2026-03-05 12:05:00 | 1 | 2026-03-05 12:05:00 | 2026-03-06 09:00:00 | False | False
-O1005 | C002 | SHIPPED | 2026-03-05 12:05:00 | 2 | 2026-03-06 09:00:00 |  | True | False
-O1006 | C006 | PLACED | 2026-03-06 19:22:00 | 1 | 2026-03-06 19:22:00 | 2026-03-07 09:00:00 | False | False
-O1006 | C006 | SHIPPED | 2026-03-06 19:22:00 | 2 | 2026-03-07 09:00:00 |  | True | False
-O1007 | C001 | PLACED | 2026-03-09 12:15:00 | 1 | 2026-03-09 12:15:00 | 2026-03-10 09:00:00 | False | False
-O1007 | C001 | SHIPPED | 2026-03-09 12:15:00 | 2 | 2026-03-10 09:00:00 |  | True | False
+order_id | customer_id | order_status | ordered_at | version_no | valid_from | valid_to | is_current | is_deleted | batch_seq
+O1001 | C001 | SHIPPED | 2026-03-01 10:05:00 | 1 | 2026-03-01 10:05:00 |  | True | False | 1
+O1002 | C002 | PLACED | 2026-03-02 09:30:00 | 1 | 2026-03-02 09:30:00 | 2026-03-03 10:00:00 | False | False | 1
+O1002 | C002 | RETURNED | 2026-03-02 09:30:00 | 3 | 2026-03-10 14:20:00 |  | True | False | 9
+O1002 | C002 | SHIPPED | 2026-03-02 09:30:00 | 2 | 2026-03-03 10:00:00 | 2026-03-10 14:20:00 | False | False | 2
+O1003 | C003 | CANCELLED | 2026-03-03 11:20:00 | 2 | 2026-03-04 09:10:00 |  | True | False | 3
+O1003 | C003 | PLACED | 2026-03-03 11:20:00 | 1 | 2026-03-03 11:20:00 | 2026-03-04 09:10:00 | False | False | 2
+O1004 | C005 | PLACED | 2026-03-04 13:45:00 | 1 | 2026-03-04 13:45:00 | 2026-03-05 09:00:00 | False | False | 3
+O1004 | C005 | SHIPPED | 2026-03-04 13:45:00 | 2 | 2026-03-05 09:00:00 |  | True | False | 4
+O1005 | C002 | PLACED | 2026-03-05 12:05:00 | 1 | 2026-03-05 12:05:00 | 2026-03-06 09:00:00 | False | False | 4
+O1005 | C002 | SHIPPED | 2026-03-05 12:05:00 | 2 | 2026-03-06 09:00:00 |  | True | False | 5
+O1006 | C006 | PLACED | 2026-03-06 19:22:00 | 1 | 2026-03-06 19:22:00 | 2026-03-07 09:00:00 | False | False | 5
+O1006 | C006 | SHIPPED | 2026-03-06 19:22:00 | 2 | 2026-03-07 09:00:00 |  | True | False | 6
+O1007 | C001 | PLACED | 2026-03-09 12:15:00 | 1 | 2026-03-09 12:15:00 | 2026-03-10 09:00:00 | False | False | 8
+O1007 | C001 | SHIPPED | 2026-03-09 12:15:00 | 2 | 2026-03-10 09:00:00 |  | True | False | 9
 
 ## stock_item
-item_code | item_description | bin_location | reorder_level | changed_at | is_deleted
-BTL 003 | STEEL BTL 1L | B-01 | 10 | 2026-03-02 22:00:00 | False
-JKT 004 | RAIN SHELL | C-01 | 3 | 2026-03-02 22:00:00 | False
-PCK 002 | SUMMIT PACK 45 | A-02 | 4 | 2026-03-02 22:00:00 | False
-ROP 006 | DYN ROPE 60 | D-01 | 2 | 2026-03-09 22:00:00 | False
-STV 005 | TRAIL STOVE | B-02 | 5 | 2026-03-02 22:00:00 | False
-TNT 001 | RIDGE TENT 2P | A-01 | 3 | 2026-03-02 22:00:00 | False
+item_code | item_description | bin_location | reorder_level | changed_at | is_deleted | batch_seq
+BTL 003 | STEEL BTL 1L | B-01 | 10 | 2026-03-02 22:00:00 | False | 1
+JKT 004 | RAIN SHELL | C-01 | 3 | 2026-03-02 22:00:00 | False | 1
+PCK 002 | SUMMIT PACK 45 | A-02 | 4 | 2026-03-02 22:00:00 | False | 1
+ROP 006 | DYN ROPE 60 | D-01 | 2 | 2026-03-09 22:00:00 | False | 8
+STV 005 | TRAIL STOVE | B-02 | 5 | 2026-03-02 22:00:00 | False | 1
+TNT 001 | RIDGE TENT 2P | A-01 | 3 | 2026-03-02 22:00:00 | False | 1
 
 ## stock_item_history
-item_code | item_description | bin_location | reorder_level | version_no | valid_from | valid_to | is_current | is_deleted
-BTL 003 | STEEL BTL 1L | B-01 | 10 | 1 | 2026-03-02 22:00:00 |  | True | False
-JKT 004 | RAIN SHELL | C-01 | 3 | 1 | 2026-03-02 22:00:00 |  | True | False
-PCK 002 | SUMMIT PACK 45 | A-02 | 4 | 1 | 2026-03-02 22:00:00 |  | True | False
-ROP 006 | DYN ROPE 60 | D-01 | 2 | 1 | 2026-03-09 22:00:00 |  | True | False
-STV 005 | TRAIL STOVE | B-02 | 5 | 1 | 2026-03-02 22:00:00 |  | True | False
-TNT 001 | RIDGE TENT 2P | A-01 | 3 | 1 | 2026-03-02 22:00:00 |  | True | False
+item_code | item_description | bin_location | reorder_level | version_no | valid_from | valid_to | is_current | is_deleted | batch_seq
+BTL 003 | STEEL BTL 1L | B-01 | 10 | 1 | 2026-03-02 22:00:00 |  | True | False | 1
+JKT 004 | RAIN SHELL | C-01 | 3 | 1 | 2026-03-02 22:00:00 |  | True | False | 1
+PCK 002 | SUMMIT PACK 45 | A-02 | 4 | 1 | 2026-03-02 22:00:00 |  | True | False | 1
+ROP 006 | DYN ROPE 60 | D-01 | 2 | 1 | 2026-03-09 22:00:00 |  | True | False | 8
+STV 005 | TRAIL STOVE | B-02 | 5 | 1 | 2026-03-02 22:00:00 |  | True | False | 1
+TNT 001 | RIDGE TENT 2P | A-01 | 3 | 1 | 2026-03-02 22:00:00 |  | True | False | 1
 
 ## stock_movement
 movement_id | item_code | movement_type | quantity | moved_at | batch_seq

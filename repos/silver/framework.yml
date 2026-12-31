@@ -6,4 +6,4 @@ owner: Data engineering
 purpose: Conformed data that every analytics project shares. No business logic.
 reads_from: []
 # Raise the first number for a change that can break a Gold project.
-interface_version: "1.0"
+interface_version: "1.1"

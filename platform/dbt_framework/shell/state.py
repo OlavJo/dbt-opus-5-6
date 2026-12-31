@@ -52,9 +52,15 @@ def read_setting(session: Session, env: Environment, name: str) -> str:
 
 
 def read_projects(session: Session, env: Environment) -> tuple[Project, ...]:
-    rows = query(session, f"select * from {env.registry}.project order by layer desc, project")
+    rows = query(session, f"""
+        select project.*, coalesce(project.deployed_at > step.started_at, false) as is_changed
+        from {env.registry}.project as project
+        left join (select project, max(started_at) as started_at from {env.ops}.step_run group by project) as step
+            on step.project = project.project
+        order by project.layer desc, project.project
+    """)
     return tuple(Project(r["project"], r["layer"], r["title"], r["owner"], r["purpose"],
-                         _split(r["reads_from"]), r["is_enabled"]) for r in rows)
+                         _split(r["reads_from"]), r["is_enabled"], r["is_changed"]) for r in rows)
 
 
 def read_units(session: Session, env: Environment) -> tuple[SourceUnit, ...]:

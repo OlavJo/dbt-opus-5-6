@@ -15,7 +15,7 @@ from ..simulation.scenario import Load, scripted_loads
 from .database import Environment, execute, insert, query
 from .dbt_runner import DbtRunner
 from .decisions import open_items
-from .pipeline import run_pipeline
+from .pipeline import NOW, run_pipeline
 from .simulator import deliver_next_load, reset
 from .state import read_project_statuses, read_projects
 
@@ -53,8 +53,9 @@ def run_regression(session: Session, env: Environment, dbt: DbtRunner, extra_loa
         run_pipeline(session, env, dbt, f"Load {number}: {load.title}", "Regression test")
         new = check_load(session, env, load)
         if number == scripted:
-            new += check_published_tables(session, env) + check_nothing_to_do(
-                session, env, dbt, number, "Run again with nothing new")
+            new += (*check_after_deployment(session, env, dbt, number),
+                    *check_published_tables(session, env),
+                    *check_nothing_to_do(session, env, dbt, number, "Run again with nothing new"))
         _save(session, env, new)
         checks += new
     return checks
@@ -90,6 +91,16 @@ def check_nothing_to_do(session: Session, env: Environment, dbt: DbtRunner, numb
     return (Check(number, "steps when nothing is new", "0", str(steps)),)
 
 
+def check_after_deployment(session: Session, env: Environment, dbt: DbtRunner, number: int) -> tuple[Check, ...]:
+    """A new version of the code is built on the data already read. The published rows are compared after this."""
+    execute(session, f"update {env.registry}.project set deployed_at = {NOW}")
+    run_id = run_pipeline(session, env, dbt, "Run after a deployment", "Regression test")
+    steps = query(session, f"select project, status from {env.ops}.step_run where run_id = ? order by project", run_id)
+    expected = "\n".join(f"{p.project} success" for p in sorted(read_projects(session, env), key=lambda p: p.project))
+    return (Check(number, "every project is built after a deployment", expected,
+                  "\n".join(f"{s['project']} {s['status']}" for s in steps)),)
+
+
 def write_expected_files(session: Session, env: Environment) -> None:
     """Accept the current tables as correct. Review the difference in the pull request."""
     folder = Path(__file__).parents[1] / EXPECTED
@@ -100,7 +111,7 @@ def write_expected_files(session: Session, env: Environment) -> None:
 
 
 def published_text(session: Session, env: Environment, project: str) -> str:
-    """All published tables of a project as readable text. Technical version ids are left out."""
+    """All published tables of a project as readable text. Columns that differ from run to run are left out."""
     models = query(session, f"select model from {env.registry}.published_model where project = ? order by model",
                    project)
     return "\n\n".join(_table_text(session, env, project, m["model"]) for m in models) + "\n"
@@ -109,10 +120,14 @@ def published_text(session: Session, env: Environment, project: str) -> str:
 def _table_text(session: Session, env: Environment, project: str, model: str) -> str:
     columns = [r["column_name"] for r in query(
         session, f"select column_name from {env.registry}.published_column where project = ? and model = ? "
-                 "order by position", project, model) if not r["column_name"].endswith("_version_id")]
+                 "order by position", project, model) if not _depends_on_the_run(r["column_name"])]
     rows = query(session, f"select {', '.join(columns)} from {env.database(project)}.published.{model}")
     lines = sorted(" | ".join(_cell(row[c]) for c in columns) for row in rows)
     return "\n".join([f"## {model}", " | ".join(columns), *lines])
+
+
+def _depends_on_the_run(column: str) -> bool:
+    return column.endswith("_version_id") or column in ("step_id", "loaded_at")
 
 
 def _cell(value: object) -> str:

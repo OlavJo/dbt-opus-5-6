@@ -12,7 +12,7 @@ from snowflake.snowpark import Session
 
 from .database import Environment, execute, query
 from .dbt_runner import DbtRunner, dbt_in_snowflake
-from .onboarding import create_project
+from .onboarding import create_project, save_model
 from .pipeline import NOW, run_pipeline
 from .regression import run_regression
 from .simulator import deliver_next_load, reset
@@ -24,6 +24,7 @@ REQUEST_NAMES = {
     "run_pipeline": "Run the pipeline",
     "run_project": "Run one project",
     "create_project": "Create a Gold project",
+    "save_model": "Save a table in a Gold project",
     "next_load": "Deliver the next simulated load",
     "reset_simulation": "Reset the simulation",
     "run_regression": "Run the regression test",
@@ -94,6 +95,10 @@ def _handle(session: Session, env: Environment, dbt: DbtRunner, request: dict) -
     if kind == "create_project":
         create_project(session, env, arguments)
         return run_pipeline(session, env, dbt, f"First run of {arguments['project']}", by, force=arguments["project"])
+    if kind == "save_model":
+        save_model(session, env, arguments)
+        return run_pipeline(session, env, dbt, f"First run of {arguments['project']}.{arguments['model']}", by,
+                            force=arguments["project"])
     if kind == "next_load":
         load = deliver_next_load(session, env)
         return run_pipeline(session, env, dbt, f"Load {load.number}: {load.title}", by)

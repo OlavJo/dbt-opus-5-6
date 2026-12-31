@@ -2,20 +2,23 @@
 
 from datetime import datetime
 
-from .model import BatchVerdict, Project, SilverCycle
+from .model import BatchVerdict, PlatformState, Project, SilverCycle
 
 SILVER = "silver"
 
 
-def next_silver_cycle(verdicts: tuple[BatchVerdict, ...]) -> SilverCycle | None:
-    """The next Silver run, or None when no batch is ready.
+def next_silver_cycle(verdicts: tuple[BatchVerdict, ...], is_changed: bool = False) -> SilverCycle | None:
+    """The next Silver run, or None when no batch is ready and Silver itself has not changed.
+
+    A changed Silver project is built again on the batches it has already read.
 
     Each unit moves by at most one batch. A unit that is three batches behind takes three cycles,
     so its history gets one version per batch, exactly as if it had never fallen behind.
     """
     units = sorted({v.unit for v in verdicts})
     batches = {unit: batch.batch_seq for unit in units if (batch := _first(verdicts, unit, "ready"))}
-    if not batches:
+    has_read_before = any(v.state == "processed" for v in verdicts)
+    if not batches and not (is_changed and has_read_before):
         return None
     ceiling = {unit: batches.get(unit, _last_processed_seq(verdicts, unit)) for unit in units}
     extracted = {(v.unit, v.batch_seq): v.extracted_at for v in verdicts}
@@ -46,6 +49,14 @@ def gold_order(projects: tuple[Project, ...]) -> tuple[Project, ...]:
     return ordered
 
 
+def has_work(state: PlatformState) -> bool:
+    """Would a run do anything now? A held batch alone gives it nothing to do."""
+    statuses = {s.project: s.status for s in state.statuses}
+    silver_changed = any(p.is_changed for p in state.projects if p.layer == SILVER)
+    return next_silver_cycle(state.verdicts, silver_changed) is not None or any(
+        can_start(p, statuses) and needs_run(p, statuses, frozenset()) for p in gold_order(state.projects))
+
+
 def failed_upstreams(project: Project, statuses: dict[str, str]) -> tuple[str, ...]:
     """Projects this one reads from whose latest run did not succeed."""
     return tuple(name for name in project.reads_from if statuses.get(name, "success") != "success")
@@ -57,8 +68,8 @@ def can_start(project: Project, statuses: dict[str, str]) -> bool:
 
 
 def needs_run(project: Project, statuses: dict[str, str], refreshed: frozenset[str]) -> bool:
-    """A Gold project runs when something it reads was refreshed, or its own last run did not succeed."""
-    return bool(set(project.reads_from) & refreshed) or statuses.get(project.project) != "success"
+    """A Gold project runs when what it reads was refreshed, it was deployed again, or its last run did not succeed."""
+    return bool(set(project.reads_from) & refreshed) or project.is_changed or statuses.get(project.project) != "success"
 
 
 def _first(verdicts: tuple[BatchVerdict, ...], unit: str, state: str) -> BatchVerdict | None:

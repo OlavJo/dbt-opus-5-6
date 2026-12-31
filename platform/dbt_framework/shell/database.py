@@ -59,12 +59,6 @@ def insert(session: Session, table: str, rows: list[dict[str, Any]]) -> None:
             *(_bindable(value) for value in values if value is not None))
 
 
-def replace_rows(session: Session, table: str, project: str, rows: list[dict[str, Any]]) -> None:
-    """Swap all rows of one project in a registry table."""
-    execute(session, f"delete from {table} where project = ?", project)
-    insert(session, table, rows)
-
-
 def run_script(session: Session, script: str, **values: str) -> None:
     """Run a SQL file whose statements end with a semicolon at the end of a line."""
     for name, value in values.items():

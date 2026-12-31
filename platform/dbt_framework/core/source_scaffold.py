@@ -130,6 +130,7 @@ with {spec.table} as (
 select
     {columns},
     effective_at,
+    {{{{ stored_by() }}}},
     {{{{ row_hash([{attributes}]) }}}} as row_hash
 from {spec.table}
 where not is_deleted
@@ -157,7 +158,10 @@ def _current_sql(spec: TableSpec) -> str:
     return f"""-- Latest known version of every {spec.entity}. Deleted keys stay, flagged by is_deleted.
 select
 {_column_lines(spec)}    dbt_valid_from as changed_at,
-    dbt_is_deleted = 'True' as is_deleted
+    dbt_is_deleted = 'True' as is_deleted,
+    batch_seq,
+    step_id,
+    loaded_at
 from {{{{ ref('{spec.unit}_{spec.entity}_snapshot') }}}}
 where dbt_valid_to is null
 """
@@ -172,7 +176,10 @@ select
     dbt_valid_from as valid_from,
     dbt_valid_to as valid_to,
     dbt_valid_to is null as is_current,
-    dbt_is_deleted = 'True' as is_deleted
+    dbt_is_deleted = 'True' as is_deleted,
+    batch_seq,
+    step_id,
+    loaded_at
 from {{{{ ref('{spec.unit}_{spec.entity}_snapshot') }}}}
 """
 
@@ -180,7 +187,7 @@ from {{{{ ref('{spec.unit}_{spec.entity}_snapshot') }}}}
 def _events_sql(spec: TableSpec) -> str:
     key = ", ".join(f"'{name}'" for name in spec.key)
     return f"""-- Every {spec.entity} once, however many times the source delivered it.
-{{{{ config(materialized='incremental', unique_key=[{key}], on_schema_change='fail') }}}}
+{{{{ config(materialized='incremental', unique_key=[{key}], on_schema_change='append_new_columns') }}}}
 
 with new_rows as (
     select *
@@ -192,7 +199,7 @@ with new_rows as (
 )
 
 select
-{_column_lines(spec)}    batch_seq
+{_column_lines(spec)}    {{{{ stored_by() }}}}
 from new_rows
 qualify row_number() over (partition by {', '.join(spec.key)} order by batch_seq desc, row_no desc) = 1
 """
@@ -205,6 +212,14 @@ def _column_yml(name: str, data_type: str, description: str, tests: str = "") ->
 {tests}"""
 
 
+def _audit_yml(batch: str) -> list[str]:
+    return [
+        _column_yml("batch_seq", "number(38,0)", batch),
+        _column_yml("step_id", "varchar", "Framework run that stored it. Look it up under Runs."),
+        _column_yml("loaded_at", "timestamp_ntz", "When Silver stored it."),
+    ]
+
+
 def _published_yml(spec: TableSpec) -> str:
     business = [
         _column_yml(c.name, c.data_type, c.description,
@@ -213,17 +228,16 @@ def _published_yml(spec: TableSpec) -> str:
     ]
     key = f"[{', '.join(spec.key)}]"
     if not spec.keeps_history:
-        batch = _column_yml("batch_seq", "number(38,0)", "Bronze batch that delivered the row.")
         return "version: 2\n\nmodels:\n" + _model_yml(
             spec.entity, spec.description, key, "One row per event.", f"unique_key: {{arguments: {{key: {key}}}}}",
-            business + [batch])
+            business + _audit_yml("Bronze batch that delivered the row."))
     current = _model_yml(
         spec.entity, spec.description, key, "One row per key: its latest version, including deleted keys.",
         f"unique_key: {{arguments: {{key: {key}}}}}",
         business + [
             _column_yml("changed_at", "timestamp_ntz", "When this version took effect in the source."),
             _column_yml("is_deleted", "boolean", "True when the source no longer has this record."),
-        ])
+        ] + _audit_yml("Bronze batch that brought this version."))
     history = _model_yml(
         f"{spec.entity}_history", f"{spec.description} Every version over time.", key, "One row per version.",
         f"continuous_history: {{arguments: {{key: {key}}}}}",
@@ -235,7 +249,7 @@ def _published_yml(spec: TableSpec) -> str:
             _column_yml("valid_to", "timestamp_ntz", "When it was replaced. Empty for the current version."),
             _column_yml("is_current", "boolean", "True for the latest version."),
             _column_yml("is_deleted", "boolean", "True when this version records a deletion."),
-        ])
+        ] + _audit_yml("Bronze batch that brought this version."))
     return "version: 2\n\nmodels:\n" + current + "\n" + history
 
 

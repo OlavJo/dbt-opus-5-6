@@ -1,7 +1,6 @@
 """Generate a complete Gold project. Pure: choices in, file contents out.
 
-The result is an ordinary dbt project that builds straight away with one working model, so an
-analyst starts by changing something that works.
+The result is an ordinary dbt project that builds straight away with one working model.
 """
 
 import re
@@ -9,21 +8,49 @@ from dataclasses import dataclass
 
 import yaml
 
-from .interface import Interface, PublishedColumn, PublishedModel, to_sources_yml
-from .model import Project
+from .interface import Interface, PublishedColumn, PublishedModel, compare, to_sources_yml
+from .model import CROSS_DOMAIN, GOLD, Project
+from .model_draft import tables_read
 
-LAYERS = {"gold": "One business domain. Reads Silver only.",
-          "cross_domain": "Combines domains. Reads other Gold projects, and Silver if needed."}
-# Columns that manage history rather than describe the business.
-HOUSEKEEPING = ("is_deleted", "changed_at", "batch_seq", "version_no", "valid_from", "valid_to", "is_current")
+PROJECT_NAME = re.compile(r"gold_[a-z][a-z0-9_]{1,30}")
+MODEL_NAME = re.compile(r"[a-z][a-z0-9_]{2,60}")
+
+
+@dataclass(frozen=True)
+class WrittenModel:
+    """A published model as the two files that dbt reads."""
+    name: str
+    sql: str
+    yml: str
+
+    @property
+    def files(self) -> dict[str, str]:
+        return {f"models/published/{self.name}.sql": self.sql, f"models/published/{self.name}.yml": self.yml}
+
+    @property
+    def published(self) -> PublishedModel:
+        """What readers will see, read back from the file."""
+        entry = yaml.safe_load(self.yml)["models"][0]
+        meta = entry["config"]["meta"]
+        return PublishedModel(self.name, entry["description"], meta["grain"], tuple(meta["key"]), tuple(
+            PublishedColumn(c["name"], c["data_type"], c["description"]) for c in entry["columns"]))
 
 
 @dataclass(frozen=True)
 class NewProject:
     project: Project
     interfaces: tuple[Interface, ...]  # of the projects it reads
-    starts_from: str                   # project.model that the first model is based on
-    first_model: str
+    first_model: WrittenModel
+
+
+def write_model(model: PublishedModel, sql: str, is_summary: bool) -> WrittenModel:
+    # A column that rows are grouped by may be empty, and that is a group like any other.
+    return WrittenModel(model.name, f"-- {_one_line(model.description)}\n{sql}", model_yml(model, not is_summary))
+
+
+def layer_for(sql: str) -> str:
+    """What a model reads decides the kind of project it belongs in."""
+    return GOLD if {project for project, _ in tables_read(sql)} <= {"silver"} else CROSS_DOMAIN
 
 
 def problems_with(new: NewProject, existing: tuple[Project, ...]) -> tuple[str, ...]:
@@ -31,40 +58,50 @@ def problems_with(new: NewProject, existing: tuple[Project, ...]) -> tuple[str, 
     project = new.project
     silver_only = set(project.reads_from) <= {"silver"}
     checks = (
-        (not re.fullmatch(r"gold_[a-z][a-z0-9_]{1,30}", project.project),
-         "The name must start with gold_ and use only lower-case letters, digits and underscores."),
+        (not PROJECT_NAME.fullmatch(project.project),
+         "The project name must start with gold_ and use only lower-case letters, digits and underscores."),
         (project.project in {p.project for p in existing}, f"{project.project} already exists."),
         (not project.title.strip() or not project.owner.strip() or not project.purpose.strip(),
-         "Fill in the title, the owner and the purpose."),
+         "Fill in the project's title, owner and purpose."),
         (not project.reads_from, "Choose at least one project to read from."),
-        (project.layer == "gold" and not silver_only, "A domain project reads only Silver."),
-        (project.layer == "cross_domain" and silver_only, "A cross-domain project reads at least one Gold project."),
-        (not re.fullmatch(r"[a-z][a-z0-9_]{2,60}", new.first_model),
-         "The first model's name must use only lower-case letters, digits and underscores."),
+        (project.layer == GOLD and not silver_only, "A domain project reads only Silver."),
+        (project.layer == CROSS_DOMAIN and silver_only, "A cross-domain project reads at least one Gold project."),
+    )
+    return tuple(message for failed, message in checks if failed) + problems_with_model(new.first_model, project)
+
+
+def problems_with_model(written: WrittenModel, project: Project, current: PublishedModel | None = None,
+                        readers: tuple[str, ...] = ()) -> tuple[str, ...]:
+    """Reasons this model cannot be saved in this project. current is the table it would replace."""
+    foreign = sorted({name for name, _ in tables_read(written.sql)} - set(project.reads_from))
+    checks = (
+        (not MODEL_NAME.fullmatch(written.name),
+         "The table name must use only lower-case letters, digits and underscores."),
+        (not written.published.description.strip(), "Say what the table is for."),
+        (any(mark in written.published.description for mark in ("{{", "{%", "{#")), "Leave dbt code out of the text."),
+        (project.layer not in (GOLD, CROSS_DOMAIN), "Silver changes go through a pull request."),
+        (bool(foreign), f"{project.project} does not read {', '.join(foreign)}."),
+        (bool(current and readers and _breaks(current, written.published)),
+         f"{', '.join(readers)} would lose columns they may use. Keep all columns, or choose another name."),
     )
     return tuple(message for failed, message in checks if failed)
 
 
-def first_model(new: NewProject) -> PublishedModel:
-    """The published model a new project starts with: a tidy copy of one table it reads."""
-    source = _find(new.interfaces, new.starts_from)
-    columns = tuple(c for c in source.columns if c.name not in HOUSEKEEPING)
-    return PublishedModel(new.first_model, f"Starts as a copy of {new.starts_from}. Change it to suit.",
-                          source.grain, source.key, columns)
+def projects_that_can_hold(sql: str, projects: tuple[Project, ...]) -> tuple[Project, ...]:
+    """Gold projects that already read everything this model needs."""
+    needed = {name for name, _ in tables_read(sql)}
+    return tuple(p for p in projects if p.layer in (GOLD, CROSS_DOMAIN) and p.is_enabled
+                 and needed <= set(p.reads_from))
 
 
 def generate_project(new: NewProject, shared_macros: dict[str, str]) -> dict[str, str]:
     """Map of path to content for the whole project."""
-    model = first_model(new)
-    source_project, source_model = new.starts_from.split(".")
-    has_deletions = any(c.name == "is_deleted" for c in _find(new.interfaces, new.starts_from).columns)
     return {
         "README.md": _readme(new),
         "framework.yml": _framework_yml(new.project),
         "dbt_project.yml": dbt_project_yml(new.project.project),
         "profiles.yml": profiles_yml(new.project.project),
-        f"models/published/{model.name}.sql": _model_sql(model, source_project, source_model, has_deletions),
-        f"models/published/{model.name}.yml": model_yml(model),
+        **new.first_model.files,
         **{f"framework/macros/{name}": text for name, text in shared_macros.items()},
         **{f"framework/models/{i.project}_sources.yml": to_sources_yml(i) for i in new.interfaces},
     }
@@ -123,10 +160,10 @@ def profiles_yml(project: str) -> str:
             "# and ci is the regression test.\n" + yaml.safe_dump(content, sort_keys=False))
 
 
-def model_yml(model: PublishedModel) -> str:
+def model_yml(model: PublishedModel, key_is_filled: bool = True) -> str:
     """The contract of a published model: its key, its checks and every column described."""
     key = f"[{', '.join(model.key)}]"
-    columns = "".join(_column_yml(c, c.name in model.key) for c in model.columns)
+    columns = "".join(_column_yml(c, key_is_filled and c.name in model.key) for c in model.columns)
     return f"""version: 2
 
 models:
@@ -140,20 +177,10 @@ models:
 {columns}"""
 
 
-def _column_yml(column: PublishedColumn, is_key: bool) -> str:
-    tests = "        data_tests: [not_null]\n" if is_key else ""
+def _column_yml(column: PublishedColumn, is_required: bool) -> str:
+    tests = "        data_tests: [not_null]\n" if is_required else ""
     return (f"      - name: {column.name}\n        data_type: {column.data_type}\n"
             f"        description: {_quoted(column.description)}\n{tests}")
-
-
-def _model_sql(model: PublishedModel, source_project: str, source_model: str, has_deletions: bool) -> str:
-    columns = ",\n    ".join(c.name for c in model.columns)
-    only_active = "\nwhere not is_deleted" if has_deletions else ""
-    return f"""-- Your first model. Say here, in one sentence, what one row means to the business.
-select
-    {columns}
-from {{{{ source('{source_project}', '{source_model}') }}}}{only_active}
-"""
 
 
 def _framework_yml(project: Project) -> str:
@@ -183,17 +210,20 @@ def _readme(new: NewProject) -> str:
 
 ## First change
 
-1. Open `models/published/{new.first_model}.sql` and change the query.
+1. Open `models/published/{new.first_model.name}.sql` and change the query.
 2. Describe any new column in the `.yml` file next to it. The build stops if the two disagree.
 3. Build it in the sandbox: `dbt build --target demo_sandbox`. Look in `DEMO_SANDBOX`.
 4. Open a pull request.
 """
 
 
-def _find(interfaces: tuple[Interface, ...], name: str) -> PublishedModel:
-    project, model = name.split(".")
-    return next(m for i in interfaces if i.project == project for m in i.models if m.name == model)
+def _breaks(old: PublishedModel, new: PublishedModel) -> bool:
+    return any(change.is_breaking for change in compare(Interface("", "", (old,)), Interface("", "", (new,))))
+
+
+def _one_line(text: str) -> str:
+    return " ".join(text.split())
 
 
 def _quoted(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return '"' + _one_line(text).replace("\\", "\\\\").replace('"', '\\"') + '"'

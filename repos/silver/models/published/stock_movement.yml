@@ -27,3 +27,9 @@ models:
       - name: batch_seq
         data_type: number(38,0)
         description: Bronze batch that delivered the row.
+      - name: step_id
+        data_type: varchar
+        description: Framework run that stored it. Look it up under Runs.
+      - name: loaded_at
+        data_type: timestamp_ntz
+        description: When Silver stored it.
