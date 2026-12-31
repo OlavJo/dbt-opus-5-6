@@ -16,6 +16,7 @@ from common import (
     when,
 )
 from dbt_framework.core.model import AttentionItem, PlatformState
+from dbt_framework.core.planner import has_work
 
 NODE_COLOURS = {"success": "#CDE8DC", "failed": "#F6C9C4", "blocked": "#FBE3BF", "held": "#F6C9C4",
                 "late": "#FBE3BF", "never": "#E6E8EB"}
@@ -90,9 +91,10 @@ items = open_items()
 title, button = st.columns([4, 1], vertical_alignment="bottom")
 title.title("dbt framework")
 if button.button("Run the pipeline", icon=":material/play_arrow:", width="stretch",
-                 disabled=is_busy() or not state.verdicts,
+                 disabled=is_busy() or not has_work(state),
                  help="Processes batches that have landed, and retries projects that did not succeed."
-                 if state.verdicts else "Nothing has landed yet, so there is nothing to process."):
+                 if has_work(state) else "Off, because there is nothing to do: no batch is waiting to be read, and "
+                 "every project is up to date."):
     request("run_pipeline")
 
 show_progress()

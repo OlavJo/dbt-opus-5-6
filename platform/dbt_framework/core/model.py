@@ -7,6 +7,10 @@ CHANGE_RECORDS = "change_records"
 FULL_COPY = "full_copy"
 APPEND_ONLY = "append_only"
 
+# The kinds of Gold project.
+GOLD = "gold"                  # one business domain, reads Silver only
+CROSS_DOMAIN = "cross_domain"  # combines domains
+
 
 # ---- What is registered ----------------------------------------------------------------------
 

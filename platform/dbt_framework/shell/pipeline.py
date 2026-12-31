@@ -111,7 +111,7 @@ def _finish_run(session: Session, env: Environment, run_id: str) -> None:
     message = (f"Did not succeed: {', '.join(failed)}." if failed
                else f"{count} succeeded." if steps else "Nothing new to process.")
     execute(session, f"update {env.ops}.pipeline_run set status = ?, message = ?, finished_at = {NOW} "
-                     "where run_id = ?", "failed" if failed else "success", message, run_id)
+                     "where run_id = ?", "failed" if failed else "success" if steps else "nothing", message, run_id)
 
 
 def _start_step(session: Session, env: Environment, run_id: str, step_no: int, project: str, batches: str) -> str:

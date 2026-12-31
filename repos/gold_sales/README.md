@@ -9,4 +9,4 @@ Owned by sales analytics. Who bought what, and for how much. The rule for what c
 | `models/published` | What others may read. Every column has a type and a description. |
 | `framework` | Generated. The tables this project may use, with descriptions. Do not edit. |
 
-`framework.yml` lists what this project reads. To add a model, choose **Draft a model** in the app.
+`framework.yml` lists what this project reads. To add a model, choose **Build a model** in the app.

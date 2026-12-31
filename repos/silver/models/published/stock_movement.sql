@@ -1,5 +1,5 @@
 -- Every stock_movement once, however many times the source delivered it.
-{{ config(materialized='incremental', unique_key=['movement_id'], on_schema_change='fail') }}
+{{ config(materialized='incremental', unique_key=['movement_id'], on_schema_change='append_new_columns') }}
 
 with new_rows as (
     select *
@@ -16,6 +16,6 @@ select
     movement_type,
     quantity,
     moved_at,
-    batch_seq
+    {{ stored_by() }}
 from new_rows
 qualify row_number() over (partition by movement_id order by batch_seq desc, row_no desc) = 1

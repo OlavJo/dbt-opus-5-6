@@ -31,6 +31,15 @@ models:
       - name: is_deleted
         data_type: boolean
         description: True when the source no longer has this record.
+      - name: batch_seq
+        data_type: number(38,0)
+        description: Bronze batch that brought this version.
+      - name: step_id
+        data_type: varchar
+        description: Framework run that stored it. Look it up under Runs.
+      - name: loaded_at
+        data_type: timestamp_ntz
+        description: When Silver stored it.
 
   - name: order_line_history
     description: One product on an order. Every version over time.
@@ -75,3 +84,12 @@ models:
       - name: is_deleted
         data_type: boolean
         description: True when this version records a deletion.
+      - name: batch_seq
+        data_type: number(38,0)
+        description: Bronze batch that brought this version.
+      - name: step_id
+        data_type: varchar
+        description: Framework run that stored it. Look it up under Runs.
+      - name: loaded_at
+        data_type: timestamp_ntz
+        description: When Silver stored it.

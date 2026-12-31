@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from .model import BatchVerdict, Project, SilverCycle
+from .model import BatchVerdict, PlatformState, Project, SilverCycle
 
 SILVER = "silver"
 
@@ -44,6 +44,13 @@ def gold_order(projects: tuple[Project, ...]) -> tuple[Project, ...]:
         ordered += tuple(ready)
         remaining = [p for p in remaining if p not in ready]
     return ordered
+
+
+def has_work(state: PlatformState) -> bool:
+    """Would a run do anything now? A held batch alone gives it nothing to do."""
+    statuses = {s.project: s.status for s in state.statuses}
+    return next_silver_cycle(state.verdicts) is not None or any(
+        can_start(p, statuses) and needs_run(p, statuses, frozenset()) for p in gold_order(state.projects))
 
 
 def failed_upstreams(project: Project, statuses: dict[str, str]) -> tuple[str, ...]:

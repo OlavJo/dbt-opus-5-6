@@ -33,6 +33,12 @@ create table if not exists {{env}}_CONTROL.REGISTRY.MODEL_READ (
     project varchar, model varchar, reads_project varchar, reads_model varchar
 );
 
+-- What a model is made of, for the Catalogue. built_from is separated by commas.
+create table if not exists {{env}}_CONTROL.REGISTRY.MODEL_DEFINITION (
+    project varchar, model varchar, kind varchar, has_contract boolean, sql_path varchar, sql_text varchar,
+    yml_path varchar, yml_text varchar, built_from varchar
+);
+
 create table if not exists {{env}}_CONTROL.REGISTRY.SETTING (
     name varchar, setting_value varchar
 );

@@ -10,6 +10,7 @@ select
     loyalty_tier,
     joined_on,
     effective_at,
+    {{ stored_by() }},
     {{ row_hash(['full_name', 'email', 'loyalty_tier', 'joined_on']) }} as row_hash
 from account
 where not is_deleted

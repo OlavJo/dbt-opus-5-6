@@ -100,7 +100,7 @@ def write_expected_files(session: Session, env: Environment) -> None:
 
 
 def published_text(session: Session, env: Environment, project: str) -> str:
-    """All published tables of a project as readable text. Technical version ids are left out."""
+    """All published tables of a project as readable text. Columns that differ from run to run are left out."""
     models = query(session, f"select model from {env.registry}.published_model where project = ? order by model",
                    project)
     return "\n\n".join(_table_text(session, env, project, m["model"]) for m in models) + "\n"
@@ -109,10 +109,14 @@ def published_text(session: Session, env: Environment, project: str) -> str:
 def _table_text(session: Session, env: Environment, project: str, model: str) -> str:
     columns = [r["column_name"] for r in query(
         session, f"select column_name from {env.registry}.published_column where project = ? and model = ? "
-                 "order by position", project, model) if not r["column_name"].endswith("_version_id")]
+                 "order by position", project, model) if not _depends_on_the_run(r["column_name"])]
     rows = query(session, f"select {', '.join(columns)} from {env.database(project)}.published.{model}")
     lines = sorted(" | ".join(_cell(row[c]) for c in columns) for row in rows)
     return "\n".join([f"## {model}", " | ".join(columns), *lines])
+
+
+def _depends_on_the_run(column: str) -> bool:
+    return column.endswith("_version_id") or column in ("step_id", "loaded_at")
 
 
 def _cell(value: object) -> str:

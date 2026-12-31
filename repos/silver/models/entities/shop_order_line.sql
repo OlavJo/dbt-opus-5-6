@@ -10,6 +10,7 @@ select
     quantity,
     unit_price,
     effective_at,
+    {{ stored_by() }},
     {{ row_hash(['sku', 'quantity', 'unit_price']) }} as row_hash
 from order_line
 where not is_deleted

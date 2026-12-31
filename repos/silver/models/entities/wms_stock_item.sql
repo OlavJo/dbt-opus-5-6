@@ -9,6 +9,7 @@ select
     bin_location,
     reorder_level,
     effective_at,
+    {{ stored_by() }},
     {{ row_hash(['item_description', 'bin_location', 'reorder_level']) }} as row_hash
 from stock_item
 where not is_deleted

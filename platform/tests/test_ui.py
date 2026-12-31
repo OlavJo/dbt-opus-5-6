@@ -5,8 +5,8 @@ import os
 import pytest
 
 pytestmark = pytest.mark.ui
-PAGES = ("home", "attention", "loads", "runs", "catalogue", "follow", "draft_model", "new_project", "new_source",
-         "guide", "simulator", "regression")
+PAGES = ("home", "attention", "loads", "runs", "catalogue", "follow", "build_model", "new_source", "guide",
+         "simulator", "regression")
 
 
 @pytest.fixture(scope="module")
@@ -51,14 +51,40 @@ def test_a_decision_needs_a_reason_and_closes_the_item(open_page, platform):
     assert [item.key for item in platform.open_items()] == before[1:]
 
 
-def test_the_project_form_shows_the_files_once_it_is_complete(open_page):
-    page = open_page("new_project")
-    for box, value in zip(page.text_input, ("gold_care", "Customer care", "Care team", "Who needs help?", "care"),
-                          strict=True):
-        box.set_value(value)
+def test_a_draft_can_be_shaped_and_saved_as_a_new_project(open_page):
+    page = open_page("build_model")
+    page.multiselect(key="keep.related").set_value(["silver.product"]).run()
+    assert "product.product_name" in page.multiselect(key="keep.columns").value
+    page.toggle(key="keep.summary").set_value(True)
+    page.multiselect(key="keep.columns").set_value(["order_line.sku"])
+    page.button[[b.label for b in page.button].index("Add a calculation")].click().run()
+    page.text_input(key="keep.calculation.1.name").set_value("lines").run()
+    for key, value in (("name", "lines_by_product"), ("description", "Lines sold."), ("project", "gold_care"),
+                       ("title", "Care"), ("owner", "Care team"), ("purpose", "Who needs help?")):
+        page.text_input(key=f"keep.{key}").set_value(value)
     page.run()
     assert not page.exception
-    assert "source('silver', 'customer')" in page.code[0].value
+    assert "group by\n    order_line.sku" in page.code[0].value
+    assert "Create the project and build it" in [button.label for button in page.button]
+
+
+def test_after_saving_the_page_shows_the_table_that_was_built(open_page, platform):
+    from dbt_framework.shell.database import query
+    last = query(platform.get_session(), f"select request_id from {platform.DEMO.ops}.run_request "
+                                         "where status = 'done' and kind = 'next_load' limit 1")[0]
+    page = open_page("build_model")
+    page.session_state["last_request"] = last["request_id"]
+    page.session_state["saved_draft"] = {"project": "gold_sales", "model": "fct_order_line", "files": {}}
+    page.run()
+    assert not page.exception
+    assert "gold_sales.fct_order_line is ready" in page.success[0].value
+
+
+def test_the_catalogue_shows_how_a_table_is_made(open_page):
+    page = open_page("catalogue")
+    page.button(key="open gold_sales.fct_order_line").click().run()
+    assert not page.exception
+    assert any("source('gold_sales', 'fct_order_line')" in code.value for code in page.code)
 
 
 def test_the_simulator_shows_progress_where_the_button_was(open_page, platform):

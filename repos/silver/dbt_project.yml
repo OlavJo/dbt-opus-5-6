@@ -44,3 +44,4 @@ snapshots:
     +check_cols: [row_hash]
     +updated_at: effective_at
     +hard_deletes: new_record
+    +post-hook: "{{ stamp_deletions() }}"

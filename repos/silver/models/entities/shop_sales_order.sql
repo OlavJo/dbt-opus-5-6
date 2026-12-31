@@ -9,6 +9,7 @@ select
     order_status,
     ordered_at,
     effective_at,
+    {{ stored_by() }},
     {{ row_hash(['customer_id', 'order_status', 'ordered_at']) }} as row_hash
 from sales_order
 where not is_deleted

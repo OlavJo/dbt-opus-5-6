@@ -9,5 +9,8 @@ select
     dbt_valid_from as valid_from,
     dbt_valid_to as valid_to,
     dbt_valid_to is null as is_current,
-    dbt_is_deleted = 'True' as is_deleted
+    dbt_is_deleted = 'True' as is_deleted,
+    batch_seq,
+    step_id,
+    loaded_at
 from {{ ref('wms_stock_item_snapshot') }}

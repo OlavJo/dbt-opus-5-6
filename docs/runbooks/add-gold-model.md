@@ -4,12 +4,12 @@ For analysts. You write the business logic. The framework takes care of history,
 
 1. **Find your data.** Search the **Catalogue**. Everything there is clean, typed and safe to join on
    its key. **Follow a record** shows what the values really look like.
-2. **Draft it.** Open **Draft a model** and choose the table whose rows you want to keep. Add related
-   tables, preview the result and copy the SQL.
-3. **Save it** in your project as `models/published/<name>.sql`. Put steps on the way in
-   `models/intermediate/`.
-4. **Describe it** in `models/published/<name>.yml`: one sentence, the key, and every column. Copy the
-   file of another model and change it.
+2. **Draft it.** Open **Build a model** and choose the table whose rows you want to keep. Add related
+   tables, choose the columns, add calculations, and look at the result.
+3. **Save it.** Choose **A Gold project that exists** to build it straight away. Then download the files and
+   put them in the project's repository. The next deployment removes a table that the repository lacks.
+4. **Refine it** in the repository. Rules that need more than one step go in `models/intermediate/`. Improve
+   the descriptions in `models/published/<name>.yml`, because they are what readers see in the Catalogue.
 5. **Add a check** for each assumption that would make the result wrong if it broke. Put it on an
    intermediate model, so that bad data stops before a published table changes. Give it an
    `explanation` that tells a colleague what to do. `every_category_has_a_group` in Sales is an example.

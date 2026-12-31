@@ -6,6 +6,7 @@ import streamlit as st
 from common import DEMO, current_state, fetch, interfaces, show_table
 from dbt_framework.core.interface import PublishedModel
 from dbt_framework.core.model import SourceTable, SourceUnit
+from dbt_framework.core.model_draft import HOUSEKEEPING
 
 
 def entities() -> dict[str, PublishedModel]:
@@ -26,7 +27,8 @@ def condition(key: tuple[str, ...]) -> str:
 
 def show_bronze(key: tuple[str, ...], values: tuple[str, ...]) -> None:
     for unit, table in landed_tables(key):
-        rows = fetch(f"select _batch_seq as batch, * exclude (_batch_seq, _row_no, _extracted_at, _loaded_at) "
+        rows = fetch(f"select _batch_seq as batch, * exclude (_batch_seq, _row_no, _extracted_at, _loaded_at), "
+                     f"_row_no, _extracted_at, _loaded_at "
                      f"from {unit.database}.{unit.schema}.{table.table} where {condition(key)} "
                      "order by _batch_seq, _row_no", *values)
         if len(rows):
@@ -45,7 +47,7 @@ def show_history(entity: PublishedModel, values: tuple[str, ...]) -> None:
 def changes_in_words(entity: PublishedModel, rows: pd.DataFrame) -> str:
     """What made each new version, so nobody has to compare rows by eye."""
     attributes = [c.name for c in entity.columns
-                  if c.name not in (*entity.key, "changed_at")]
+                  if c.name not in (*entity.key, *HOUSEKEEPING)]
     sentences = []
     for before, after in zip(rows.to_dict("records"), rows.to_dict("records")[1:], strict=False):
         changed = [c for c in attributes if c in after and str(before[c]) != str(after[c])]

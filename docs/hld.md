@@ -105,6 +105,11 @@ Deleted records are flagged. The versions of a record follow each other without 
 those in the interface, with those types. Rows that could not be accepted are in `QUALITY.REJECTED_ROWS`,
 each with a reason.
 
+**Where a row came from.** Every published Silver table except the cross references ends with three audit
+columns: `batch_seq`, the Bronze batch that brought this version, `step_id`, the run step that stored it, and
+`loaded_at`, when that happened. With `batch_seq` a person can go back to the landed rows, and with `step_id`
+to the run and its log.
+
 ### How history stays repeatable
 
 - Each Silver run reads at most one new batch per unit. If three batches are waiting, Silver runs three
@@ -128,6 +133,14 @@ A Gold project is an ordinary dbt project. Three folders matter:
 
 `framework.yml` says what the project is and what it reads. Domain projects read only Silver.
 Cross-domain projects may read other Gold projects as well.
+
+**Build a model** in the app writes such a project, or adds a table to one, from choices on a page: the main
+table, related tables, columns and calculations. What it writes are the same files a person would write, so
+the work can continue in an editor. It offers only joins that cannot repeat a row, and refuses a change that
+would take a column away from another project.
+
+The registry also keeps the SQL and description files of every model. The **Catalogue** shows them with the
+latest checks, so nobody needs the repository to see how a number is made.
 
 ## The interface between projects
 
@@ -161,7 +174,7 @@ sequenceDiagram
 - The app never runs dbt itself. Closing the browser does not stop a run, and two runs cannot overlap.
 - A failed Gold project stops only the projects that read it. It is retried in the next run.
 - A Gold project does not start until everything it reads has run at least once. Before the first load, a run
-  does nothing.
+  does nothing. The app switches the button off when no run would change anything.
 - A batch counts as read only after Silver has succeeded, so an interrupted run can simply be repeated.
 - The worker also has a daily schedule, which is switched off until someone turns it on.
 
@@ -199,7 +212,7 @@ Snowflake in details. The regression test in Snowflake is therefore the one that
 | In this prototype | In real use |
 |---|---|
 | One repository with folders | One repository per folder under `repos/`, each with its own owners. `framework sync` then opens pull requests in the reading repositories. |
-| A project created in the app is live at once | The same, but in a development environment. Production is deployed only from the repository. |
+| A project or table saved in the app is live at once, and the next deployment removes tables the repository lacks | The same, but in a development environment. Production is deployed only from the repository. |
 | Problems are shown in the app | Also sent by e-mail or chat, using a Snowflake notification integration |
 | Anyone who can open the app can decide | Separate roles for looking, deciding and creating |
 | Full copies are all kept in Bronze | Agree how long to keep them. History cannot be rebuilt from copies that are gone. |

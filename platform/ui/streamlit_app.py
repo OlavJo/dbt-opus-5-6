@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from common import offer_environment_status
+from common import keep_choices, offer_environment_status
 
 PAGES = {
     "": [st.Page("views/home.py", title="Home", icon=":material/home:", default=True)],
@@ -14,8 +14,7 @@ PAGES = {
     "Develop": [
         st.Page("views/catalogue.py", title="Catalogue", icon=":material/menu_book:"),
         st.Page("views/follow.py", title="Follow a record", icon=":material/route:"),
-        st.Page("views/draft_model.py", title="Draft a model", icon=":material/edit_note:"),
-        st.Page("views/new_project.py", title="New Gold project", icon=":material/add_box:"),
+        st.Page("views/build_model.py", title="Build a model", icon=":material/edit_note:"),
         st.Page("views/new_source.py", title="New source table", icon=":material/add_link:"),
     ],
     "Learn and test": [
@@ -26,6 +25,7 @@ PAGES = {
 }
 
 st.set_page_config(layout="wide")
+keep_choices()
 page = st.navigation(PAGES)
 offer_environment_status()
 page.run()
