@@ -59,3 +59,17 @@ def test_the_project_form_shows_the_files_once_it_is_complete(open_page):
     page.run()
     assert not page.exception
     assert "source('silver', 'customer')" in page.code[0].value
+
+
+def test_the_simulator_shows_progress_where_the_button_was(open_page, platform):
+    from dbt_framework.shell.database import execute
+    requests = f"{platform.DEMO.ops}.run_request"
+    execute(platform.get_session(), f"insert into {requests} (request_id, kind, status) "
+                                    "select 'busy', 'next_load', 'waiting'")
+    try:
+        page = open_page("simulator")
+    finally:
+        execute(platform.get_session(), f"delete from {requests} where request_id = 'busy'")
+    assert not page.exception
+    assert page.status[0].label == "Running: Deliver the next simulated load"
+    assert not [button for button in page.button if button.label.startswith("Deliver load")]

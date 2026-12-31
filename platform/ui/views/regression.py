@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from common import REGRESSION, get_session, is_busy, request, when
+from common import REGRESSION, get_session, is_busy, request, show_progress, when
 from dbt_framework.shell.database import query
 
 st.title("Regression test")
@@ -12,10 +12,10 @@ st.write("Replays the simulated loads in a separate environment, CI, so your dem
 busy = is_busy(REGRESSION)
 if st.button("Run the regression test", type="primary", disabled=busy, icon=":material/play_arrow:"):
     request("run_regression", REGRESSION)
-    st.rerun()
 if busy:
     st.info("The test is running. It takes about 20 minutes in Snowflake. Results appear below load by load: "
             "refresh the page to see more.")
+    show_progress(REGRESSION)
 
 checks = query(get_session(), f"select * from {REGRESSION.ops}.regression_check order by load_number, check_name")
 if not checks:

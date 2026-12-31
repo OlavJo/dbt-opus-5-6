@@ -11,6 +11,7 @@ from common import (
     request,
     runbook_text,
     severity_badge,
+    show_progress,
     show_table,
     viewer,
     when,
@@ -66,9 +67,9 @@ def offer_decision(item: AttentionItem) -> None:
                 return
             record_action(get_session(), DEMO, item, action, viewer(), reason)
             refresh()
-            if action != "acknowledge":
-                request("run_pipeline")
-            st.rerun()
+            if action == "acknowledge":
+                st.rerun()
+            request("run_pipeline")
 
 
 def offer_failing_rows(item: AttentionItem) -> None:
@@ -99,6 +100,7 @@ def decision_history() -> None:
 
 st.title("Needs attention")
 st.write("This list is worked out from the current state. An item goes away by itself when its cause is gone.")
+show_progress()
 items = open_items()
 if not items:
     st.success("Nothing needs attention.", icon=":material/check_circle:")

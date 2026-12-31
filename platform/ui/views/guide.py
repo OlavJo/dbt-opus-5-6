@@ -16,7 +16,7 @@ st.graphviz_chart("""digraph { rankdir=LR; bgcolor="transparent"; ranksep=0.6;
   bronze -> gate -> silver -> gold -> cross; }""", width="stretch")
 
 STEPS = [
-    ("Deliver load 1", "Open the Simulator and deliver the first load. Watch the sidebar until it finishes. "
+    ("Deliver load 1", "Open the Simulator and deliver the first load. The progress appears below the button. "
      "Home then shows every box in green.", "views/simulator.py", "Simulator"),
     ("Follow a customer", "Deliver load 2, then follow customer C002. Ben moved house, so Silver has two versions of "
      "him, while Bronze shows the row that caused it.", "views/follow.py", "Follow a record"),

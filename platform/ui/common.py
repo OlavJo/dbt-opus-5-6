@@ -84,11 +84,11 @@ def refresh() -> None:
 
 
 def request(kind: str, environment: Environment = DEMO, **arguments: str) -> None:
-    """Ask the worker to do something, and tell the user where to watch it."""
+    """Ask the worker to do something, then draw the page again so that it shows the progress."""
     wake = _wake_offline if IS_OFFLINE else wake_task
     submit(get_session(), environment, wake, kind, viewer(), **arguments)
     refresh()
-    st.toast(f"{REQUEST_NAMES[kind]}: asked. The sidebar shows progress.")
+    st.rerun()
 
 
 def _wake_offline(session: Session, environment: Environment) -> None:
@@ -98,13 +98,48 @@ def _wake_offline(session: Session, environment: Environment) -> None:
 
 
 def is_busy(environment: Environment = DEMO) -> bool:
-    return not _open_requests(environment).empty
+    return bool(open_requests(environment))
 
 
-def _open_requests(environment: Environment) -> pd.DataFrame:
-    return pd.DataFrame(query(
-        get_session(), f"select kind, status, requested_at from {environment.ops}.run_request "
-                       "where status in ('waiting', 'running') order by requested_at"))
+def open_requests(environment: Environment = DEMO) -> list[dict]:
+    """What the worker is doing and what waits for it, oldest first."""
+    return query(get_session(), f"select kind, status from {environment.ops}.run_request "
+                                "where status in ('waiting', 'running') order by requested_at")
+
+
+def show_progress(environment: Environment = DEMO) -> None:
+    """What the worker is doing, step by step. Place it where the user asked for the work."""
+    if is_busy(environment):
+        _progress(environment)
+
+
+@st.fragment(run_every=3)
+def _progress(environment: Environment) -> None:
+    requests = open_requests(environment)
+    if not requests:
+        refresh()
+        st.rerun(scope="app")
+    steps = query(get_session(), "select r.reason, s.project, s.status, s.batches, "
+                                 "datediff(second, s.started_at, s.finished_at) as seconds "
+                                 f"from {environment.ops}.pipeline_run r left join {environment.ops}.step_run s "
+                                 "on s.run_id = r.run_id where r.status = 'running' order by s.step_no")
+    label = steps[0]["reason"] if steps else REQUEST_NAMES[requests[0]["kind"]]
+    # Not a "with" block: leaving one marks the work as complete.
+    box = st.status(f"Running: {label}", expanded=True)
+    if requests[0]["status"] == "waiting":
+        box.write("Waiting for the worker to start. This takes a few seconds.")
+    elif not steps:
+        box.write("Preparing.")
+    for step in steps:
+        if step["project"]:
+            box.markdown(_step_line(step))
+
+
+def _step_line(step: dict) -> str:
+    batches = f" · reads {step['batches']}" if step["batches"] else ""
+    seconds = f" · {step['seconds']} s" if step["seconds"] is not None else ""
+    status = "done" if step["status"] == "success" else step["status"]
+    return f"{status_badge(status)} {step['project']}{batches}{seconds}"
 
 
 def offer_environment_status() -> None:
@@ -115,15 +150,15 @@ def offer_environment_status() -> None:
 @st.fragment(run_every=5)
 def _worker_status() -> None:
     """A small status that refreshes itself, and the page once when the work ends."""
-    requests = _open_requests(DEMO)
-    if requests.empty:
+    requests = open_requests(DEMO)
+    if not requests:
         st.caption("Nothing is running.")
         if st.session_state.pop("was_busy", False):
             refresh()
             st.rerun(scope="app")
         return
     st.session_state["was_busy"] = True
-    current = requests.iloc[0]
+    current = requests[0]
     steps = query(get_session(), f"select project from {DEMO.ops}.step_run where status = 'running'")
     detail = f"building {steps[0]['project']}" if steps else current["status"]
     st.info(f"{REQUEST_NAMES[current['kind']]}: {detail}", icon=":material/progress_activity:")
@@ -165,4 +200,3 @@ def confirm_button(label: str, question: str, action: Callable[[], None], **opti
         st.write(question)
         if st.button("Yes, go ahead", key=f"confirm {label}", type="primary"):
             action()
-            st.rerun()

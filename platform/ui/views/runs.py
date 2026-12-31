@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from common import DEMO, fetch, get_session, request, show_table, status_badge, when
+from common import DEMO, fetch, get_session, request, show_progress, show_table, status_badge, when
 from dbt_framework.shell.database import query
 
 
@@ -37,6 +37,7 @@ def show_step(step: dict) -> None:
 st.title("Runs")
 st.write("One run brings everything up to date: Silver once per outstanding batch, then each Gold project "
          "that reads something new.")
+show_progress()
 runs = query(get_session(), f"select * from {DEMO.ops}.pipeline_run order by run_id desc limit 50")
 problems = query(get_session(), f"select kind, message, requested_at from {DEMO.ops}.run_request "
                                 "where status = 'failed' order by requested_at desc limit 3")
