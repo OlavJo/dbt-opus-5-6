@@ -11,6 +11,7 @@ from common import (
     open_items,
     request,
     severity_badge,
+    show_progress,
     status_badge,
     when,
 )
@@ -94,6 +95,7 @@ if button.button("Run the pipeline", icon=":material/play_arrow:", width="stretc
                  if state.verdicts else "Nothing has landed yet, so there is nothing to process."):
     request("run_pipeline")
 
+show_progress()
 headline(items, has_data=bool(state.verdicts))
 st.graphviz_chart(pipeline_map(state, items), width="stretch")
 most_urgent(items)
