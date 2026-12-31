@@ -41,5 +41,5 @@ nothing in it refers to another folder.
 | An analyst | The **Guided tour** in the app, then [Add a Gold model](docs/runbooks/add-gold-model.md) |
 | On support | [The runbooks](docs/runbooks), which the app also shows beside each problem |
 | A data engineer | [The design](docs/hld.md), then [Add a source table](docs/runbooks/onboard-source-table.md) |
-| Reviewing the code | [A reading order](docs/reading-order.md) |
+| Reviewing the code | [A map of the code](docs/code-map.md) with diagrams, then [a reading order](docs/reading-order.md) |
 | Setting it up | [Set up or deploy an environment](docs/runbooks/deploy.md) |
