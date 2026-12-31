@@ -15,7 +15,7 @@ from ..simulation.scenario import Load, scripted_loads
 from .database import Environment, execute, insert, query
 from .dbt_runner import DbtRunner
 from .decisions import open_items
-from .pipeline import run_pipeline
+from .pipeline import NOW, run_pipeline
 from .simulator import deliver_next_load, reset
 from .state import read_project_statuses, read_projects
 
@@ -53,8 +53,9 @@ def run_regression(session: Session, env: Environment, dbt: DbtRunner, extra_loa
         run_pipeline(session, env, dbt, f"Load {number}: {load.title}", "Regression test")
         new = check_load(session, env, load)
         if number == scripted:
-            new += check_published_tables(session, env) + check_nothing_to_do(
-                session, env, dbt, number, "Run again with nothing new")
+            new += (*check_after_deployment(session, env, dbt, number),
+                    *check_published_tables(session, env),
+                    *check_nothing_to_do(session, env, dbt, number, "Run again with nothing new"))
         _save(session, env, new)
         checks += new
     return checks
@@ -88,6 +89,16 @@ def check_nothing_to_do(session: Session, env: Environment, dbt: DbtRunner, numb
     run_id = run_pipeline(session, env, dbt, reason, "Regression test")
     steps = query(session, f"select count(*) as n from {env.ops}.step_run where run_id = ?", run_id)[0]["n"]
     return (Check(number, "steps when nothing is new", "0", str(steps)),)
+
+
+def check_after_deployment(session: Session, env: Environment, dbt: DbtRunner, number: int) -> tuple[Check, ...]:
+    """A new version of the code is built on the data already read. The published rows are compared after this."""
+    execute(session, f"update {env.registry}.project set deployed_at = {NOW}")
+    run_id = run_pipeline(session, env, dbt, "Run after a deployment", "Regression test")
+    steps = query(session, f"select project, status from {env.ops}.step_run where run_id = ? order by project", run_id)
+    expected = "\n".join(f"{p.project} success" for p in sorted(read_projects(session, env), key=lambda p: p.project))
+    return (Check(number, "every project is built after a deployment", expected,
+                  "\n".join(f"{s['project']} {s['status']}" for s in steps)),)
 
 
 def write_expected_files(session: Session, env: Environment) -> None:

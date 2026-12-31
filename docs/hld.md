@@ -173,6 +173,8 @@ sequenceDiagram
 
 - The app never runs dbt itself. Closing the browser does not stop a run, and two runs cannot overlap.
 - A failed Gold project stops only the projects that read it. It is retried in the next run.
+- A project that was deployed again counts as out of date. The next run builds it on the data it has already
+  read, and then everything that reads from it.
 - A Gold project does not start until everything it reads has run at least once. Before the first load, a run
   does nothing. The app switches the button off when no run would change anything.
 - A batch counts as read only after Silver has succeeded, so an interrupted run can simply be repeated.

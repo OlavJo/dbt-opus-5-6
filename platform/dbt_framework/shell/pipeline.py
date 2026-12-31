@@ -33,8 +33,9 @@ def _run_silver(session: Session, env: Environment, dbt: DbtRunner, run_id: str)
     """One dbt run per outstanding round of batches. Stops at the first failure."""
     units = read_units(session, env)
     actions = read_actions(session, env)
+    is_changed = any(p.is_changed for p in read_projects(session, env) if p.layer == SILVER)
     cycles = 0
-    while cycle := next_silver_cycle(read_verdicts(session, env, units, actions)):
+    while cycle := next_silver_cycle(read_verdicts(session, env, units, actions), is_changed and cycles == 0):
         cycles += 1
         step_id = _start_step(session, env, run_id, cycles, SILVER, _describe(cycle))
         outcome = dbt(SILVER, _silver_variables(cycle, step_id))
@@ -86,7 +87,7 @@ def _silver_variables(cycle: SilverCycle, step_id: str) -> dict:
 
 
 def _describe(cycle: SilverCycle) -> str:
-    return ", ".join(f"{unit} {seq}" for unit, seq in cycle.batches.items())
+    return ", ".join(f"{unit} {seq}" for unit, seq in cycle.batches.items()) or "no new batch"
 
 
 # ---- Writing down what happened --------------------------------------------------------------

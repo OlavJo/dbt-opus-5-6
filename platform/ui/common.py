@@ -35,6 +35,7 @@ STATUS_STYLE = {
     "stopped": ("Stopped", "red", ":material/error:"),
     "pass": ("Passed", "green", ":material/check:"),
     "nothing": ("Nothing to do", "gray", ":material/remove:"),
+    "changed": ("Changed, not built yet", "blue", ":material/build:"),
     "never": ("Never run", "gray", ":material/radio_button_unchecked:"),
     "processed": ("In Silver", "green", ":material/check_circle:"),
     "ready": ("Ready", "blue", ":material/schedule:"),

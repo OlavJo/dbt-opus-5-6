@@ -44,6 +44,7 @@ class Project:
     purpose: str
     reads_from: tuple[str, ...]
     is_enabled: bool = True
+    is_changed: bool = False  # deployed after its latest run started, so its tables are out of date
 
 
 # ---- What has landed -------------------------------------------------------------------------
@@ -105,7 +106,7 @@ class OperatorAction:
 
 @dataclass(frozen=True)
 class SilverCycle:
-    """One Silver run. It moves each unit forward by at most one batch."""
+    """One Silver run. It moves each unit forward by at most one batch, or by none when only the code changed."""
     batches: dict[str, int]
     batch_ceiling: dict[str, int]
     skipped_batches: dict[str, tuple[int, ...]]

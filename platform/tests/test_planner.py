@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from builders import project, state, verdict
 
@@ -15,6 +17,12 @@ def test_each_unit_moves_one_batch_at_a_time():
     assert cycle.batches == {"wms": 2}
     assert cycle.batch_ceiling == {"crm": 1, "wms": 2}
     assert cycle.as_of == {"crm": "2026-03-02 22:00:00", "wms": "2026-03-03 22:00:00"}
+
+
+def test_a_changed_silver_is_built_again_on_what_it_has_read():
+    cycle = next_silver_cycle((verdict("crm", 1, "processed"), verdict("crm", 2, "held")), is_changed=True)
+    assert (cycle.batches, cycle.batch_ceiling) == ({}, {"crm": 1})
+    assert next_silver_cycle((verdict("crm", 1, "held"),), is_changed=True) is None
 
 
 def test_skipped_batches_are_passed_on():
@@ -57,5 +65,6 @@ def test_when_a_project_needs_to_run(status, refreshed, expected):
 def test_there_is_work_only_when_a_run_would_change_something():
     landed = state(verdicts=(verdict("crm", 1, "ready"),))
     assert has_work(landed)
+    assert has_work(state(projects=(replace(project("silver", layer="silver"), is_changed=True),)))
     assert not has_work(state(verdicts=()))
     assert not has_work(state(verdicts=(verdict("crm", 1, "held"),)))

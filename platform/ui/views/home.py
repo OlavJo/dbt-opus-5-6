@@ -19,7 +19,8 @@ from dbt_framework.core.model import AttentionItem, PlatformState
 from dbt_framework.core.planner import has_work
 
 NODE_COLOURS = {"success": "#CDE8DC", "failed": "#F6C9C4", "blocked": "#FBE3BF", "held": "#F6C9C4",
-                "late": "#FBE3BF", "never": "#E6E8EB"}
+                "late": "#FBE3BF", "never": "#E6E8EB",
+                "changed": "#D6E4F5"}
 
 
 def headline(items: tuple[AttentionItem, ...], has_data: bool) -> None:
@@ -38,11 +39,12 @@ def headline(items: tuple[AttentionItem, ...], has_data: bool) -> None:
 
 def pipeline_map(state: PlatformState, items: tuple[AttentionItem, ...]) -> str:
     """The flow from source units to Gold, coloured by status. Graphviz text."""
-    statuses = {s.project: s.status for s in state.statuses}
+    statuses = project_statuses(state)
     open_keys = {item.key for item in items}
     boxes = [_box(u.unit, u.unit, *_unit_status(u.unit, open_keys, state)) for u in state.units]
     boxes += [_box(p.project, p.title, statuses.get(p.project, "never"),
-                   {"success": "up to date", "failed": "failed", "blocked": "waiting"}.get(
+                   {"success": "up to date", "failed": "failed", "blocked": "waiting",
+                    "changed": "changed"}.get(
                        statuses.get(p.project, ""), "never run")) for p in state.projects]
     arrows = [f'"{u.unit}" -> "silver"' for u in state.units]
     arrows += [f'"{source}" -> "{p.project}"' for p in state.projects for source in p.reads_from]
@@ -50,6 +52,12 @@ def pipeline_map(state: PlatformState, items: tuple[AttentionItem, ...]) -> str:
             'node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11 color="#8A9299" '
             'margin="0.2,0.1"]; '
             'edge [color="#8A9299" arrowsize=0.7]; ' + "; ".join(boxes + arrows) + "}")
+
+
+def project_statuses(state: PlatformState) -> dict[str, str]:
+    changed = {p.project for p in state.projects if p.is_changed}
+    return {s.project: "changed" if s.project in changed and s.status == "success" else s.status
+            for s in state.statuses}
 
 
 def _unit_status(unit: str, open_keys: set[str], state: PlatformState) -> tuple[str, str]:
@@ -77,7 +85,7 @@ def project_list(state: PlatformState) -> None:
     last_runs = fetch(f"select project, max(finished_at) as finished_at from {DEMO.ops}.step_run "
                       "where status = 'success' group by project")
     finished = dict(zip(last_runs["project"], last_runs["finished_at"], strict=True)) if len(last_runs) else {}
-    statuses = {s.project: s.status for s in state.statuses}
+    statuses = project_statuses(state)
     for project in state.projects:
         name, status, last = st.columns([5, 2, 2], vertical_alignment="center")
         name.markdown(f"**{project.title}** · {project.purpose}  \n:gray[Owner: {project.owner}]")
@@ -92,7 +100,7 @@ title, button = st.columns([4, 1], vertical_alignment="bottom")
 title.title("dbt framework")
 if button.button("Run the pipeline", icon=":material/play_arrow:", width="stretch",
                  disabled=is_busy() or not has_work(state),
-                 help="Processes batches that have landed, and retries projects that did not succeed."
+                 help="Processes batches that have landed, builds projects that changed, and retries those that failed."
                  if has_work(state) else "Off, because there is nothing to do: no batch is waiting to be read, and "
                  "every project is up to date."):
     request("run_pipeline")

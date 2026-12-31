@@ -27,7 +27,8 @@ python -m dbt_framework.cli deploy DEMO    # the environment people use, with th
 python -m dbt_framework.cli deploy CI      # the regression test
 ```
 
-Deploying again is safe: it updates what is there and leaves data alone.
+Deploying again is safe: it updates what is there and leaves data alone. **Home** then shows which
+projects changed. Choose **Run the pipeline** to build them, or wait for the next run.
 
 ## From GitHub
 
